@@ -90,7 +90,37 @@ function division(n,base,k=1){
 }
 reg('6-20','Từ một thành nhiều tế bào|From one cell to many','Dự đoán số tế bào sau ba lần phân chia đồng loạt rồi kiểm tra.|Predict the cell count after three synchronous divisions, then check.',[rng('Số lần phân chia|Divisions',0,6,1,2),rng('Số tế bào ban đầu|Starting cells',1,3,1,1)],(n,k)=>out(division(k*2**n,1)+tx(300,292,k+' × 2^'+n+' = '+k*2**n),[R('Số tế bào|Cell count',k*2**n),R('Số tăng thêm|Increase',k*(2**n-1))],'Mỗi tế bào mẹ phân chia thành hai tế bào con. Mô hình giả định mọi tế bào đều phân chia ở mỗi lượt.|Each parent cell gives two daughter cells. This model assumes every cell divides in every round.'));
 inspect('6-22','Tìm dấu hiệu đa bào|Evidence of many cells','Tìm bộ phận chuyên hoá của mỗi cơ thể đa bào.|Find specialised parts of each multicellular organism.','Nấm|Fungus~Thực vật|Plant~Động vật|Animal','Nấm mũ có nhiều sợi nấm, khác với nấm men đơn bào.|A mushroom is made of many fungal threads, unlike a single yeast cell.~Rễ và lá của cây có hình dạng và chức năng khác nhau.|Roots and leaves have different shapes and functions.~Các cơ quan phối hợp để cơ thể động vật hoạt động.|Organs work together to sustain an animal.');
-inspect('6-23','Từ tế bào đến cơ thể|From cell to organism','Lần theo các cấp tổ chức. Cấp nào gồm nhiều loại mô?|Trace levels of organisation. Which level combines different tissues?','Tế bào|Cell~Mô|Tissue~Cơ quan|Organ~Hệ cơ quan|Organ system~Cơ thể|Organism','Tế bào là đơn vị cơ bản của sự sống.|A cell is the basic unit of life.~Các tế bào tương tự cùng thực hiện một chức năng tạo thành mô.|Similar cells working together form a tissue.~Nhiều loại mô cùng đảm nhiệm một chức năng tạo thành cơ quan.|An organ contains several tissues with a shared function.~Các cơ quan phối hợp tạo thành hệ cơ quan.|Cooperating organs make an organ system.~Các hệ cơ quan cùng duy trì hoạt động của cơ thể.|Organ systems together sustain the organism.');
+const orgLabels=list('Tế bào|Cell~Mô|Tissue~Cơ quan|Organ~Hệ cơ quan|Organ system~Cơ thể|Organism');
+const orgColours=['#e95f7a','#a65bc2','#ee7754','#2c91cf','#22a078'];
+const orgDetails=[
+ [p('Đơn vị cơ bản của sự sống|The basic unit of life'),p('Có cấu trúc và chức năng riêng|Has its own structure and function')],
+ [p('Nhiều tế bào tương tự|Many similar cells'),p('Cùng thực hiện một chức năng|Work together for one function')],
+ [p('Gồm nhiều loại mô|Contains several tissue types'),p('Ví dụ: dạ dày|Example: the stomach')],
+ [p('Nhiều cơ quan phối hợp|Several organs cooperate'),p('Ví dụ: hệ tiêu hoá|Example: the digestive system')],
+ [p('Các hệ cơ quan phối hợp|Organ systems work together'),p('Tạo thành cơ thể hoàn chỉnh|Form the complete organism')]
+];
+function orgIcon(kind,x,y,s,c){
+ const edge='#173b5d',skin='#f2c9a9';
+ let g='';
+ if(kind===0)g=path('M-47 2Q-25 -31 11 -20Q46 -10 47 7Q26 31 -13 23Q-38 20 -47 2Z',edge,2.4,c)+dot(8,1,11,'#8f4d9e')+dot(5,-2,4,'#f8d8ff')+many(7,j=>dot(-30+j*10,9*Math.sin(j*1.6),2.4,'#ffffffaa'));
+ if(kind===1)g=many(12,j=>{const xx=(j%4-1.5)*23,yy=(Math.floor(j/4)-1)*24+(j%2?3:-3);return ellipse(xx,yy,15,11,c,(j%3-1)*13)+dot(xx+3,yy,3.3,'#8f4d9e')});
+ if(kind===2)g=path('M-12 -43C-19 -18 -5 -8 -26 6C-48 22 -40 51 -14 55C15 59 44 36 39 8C36 -10 19 -3 13 -19C9 -31 15 -43 5 -50',edge,3,c)+path('M-17 42q25 13 45 -12', '#ffffffaa',3);
+ if(kind===3)g=dot(0,-46,12,skin)+path('M-19 -31Q0 -41 19 -31L30 25Q15 39 0 38Q-15 39 -30 25Z',edge,2.4,'#eaf4fb')+path('M-3 -28v28c0 9 17 3 18 15c2 15 -13 14 -20 8',c,5)+path('M-14 14q14 -10 28 0t-28 17',c,3)+line(-19,37,-12,70,edge,5)+line(19,37,12,70,edge,5)+line(-25,-20,-43,22,edge,5)+line(25,-20,43,22,edge,5);
+ if(kind===4)g=dot(0,-49,13,skin)+path('M-17 -34Q0 -42 17 -34L24 15L14 38H-14L-24 15Z',edge,2.4,c)+line(-20,-24,-45,18,edge,6)+line(20,-24,45,18,edge,6)+line(-10,37,-17,76,edge,7)+line(10,37,17,76,edge,7)+dot(-17,78,6,edge)+dot(17,78,6,edge);
+ return group(x,y,s,g)
+}
+function organisationDiagram(i,k){
+ const xs=[53,176.5,300,423.5,547],c=orgColours[i];
+ const arrows=many(4,j=>path(`M${xs[j]+49} 48H${xs[j+1]-49}`, '#91abc1',2.5)+path(`M${xs[j+1]-55} 43l7 5l-7 5`, '#91abc1',2.5));
+ const chain=many(5,j=>{
+  const on=i===j,col=orgColours[j],fs=V(orgLabels[j]).length>10?11.5:13;
+  return `<g ${on?'filter="url(#orgGlow)"':''}><rect x="${xs[j]-48}" y="7" width="96" height="84" rx="15" fill="${on?col:'#f5f9fd'}" stroke="${on?col:'#c9d9e8'}" stroke-width="${on?3:1.5}"/>${orgIcon(j,xs[j],39,on?.39:.33,on?'#fff':col)}${tx(xs[j],79,V(orgLabels[j]),on?'#fff':navy,fs)}<circle cx="${xs[j]-36}" cy="18" r="10" fill="${on?'#fff':col}"/><text x="${xs[j]-36}" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="${on?col:'#fff'}">${j+1}</text></g>`
+ });
+ const focusScale=.69+(k-1)*.25;
+ const focus=`<rect x="19" y="105" width="562" height="138" rx="22" fill="#fbfdff" stroke="${c}" stroke-width="2.5"/><circle cx="104" cy="174" r="57" fill="${c}1c" stroke="${c}55" stroke-width="2"/>${orgIcon(i,104,174,focusScale,c)}<path d="M183 125V224" stroke="#d9e5ef" stroke-width="2"/><rect x="211" y="124" width="91" height="25" rx="12.5" fill="${c}18"/><text x="256" y="141" text-anchor="middle" font-size="13" font-weight="800" fill="${c}">${T('CẤP','LEVEL')} ${i+1}/5</text><text x="211" y="178" text-anchor="start" font-size="22" font-weight="800" fill="${navy}">${esc(V(orgDetails[i][0]))}</text><text x="211" y="207" text-anchor="start" font-size="16" font-weight="600" fill="#587087">${esc(V(orgDetails[i][1]))}</text>${i===2?`<rect x="426" y="118" width="132" height="31" rx="15" fill="#fff1c7" stroke="#e6aa25"/><text x="492" y="139" text-anchor="middle" font-size="13" font-weight="800" fill="#8a5a00">${T('ĐÁP ÁN GỢI Ý','ANSWER CLUE')}</text>`:''}`;
+ return `<defs><filter id="orgGlow" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#163b5d" flood-opacity=".22"/></filter></defs>${arrows}${chain}${focus}`
+}
+inspect('6-23','Từ tế bào đến cơ thể|From cell to organism','Lần theo các cấp tổ chức. Cấp nào gồm nhiều loại mô?|Trace levels of organisation. Which level combines different tissues?','Tế bào|Cell~Mô|Tissue~Cơ quan|Organ~Hệ cơ quan|Organ system~Cơ thể|Organism','Tế bào là đơn vị cơ bản của sự sống.|A cell is the basic unit of life.~Các tế bào tương tự cùng thực hiện một chức năng tạo thành mô.|Similar cells working together form a tissue.~Nhiều loại mô cùng đảm nhiệm một chức năng tạo thành cơ quan.|An organ contains several tissues with a shared function.~Các cơ quan phối hợp tạo thành hệ cơ quan.|Cooperating organs make an organ system.~Các hệ cơ quan cùng duy trì hoạt động của cơ thể.|Organ systems together sustain the organism.',organisationDiagram);
 inspect('6-25','Đi từ giới đến loài|From kingdom to species','Theo dõi phạm vi nhóm khi chuyển từ bậc cao xuống bậc thấp.|Track how a group narrows from higher to lower ranks.','Giới|Kingdom~Họ|Family~Chi|Genus~Loài|Species','Hổ và hoa li thuộc hai giới khác nhau.|Tigers and lilies belong to different kingdoms.~Một họ có thể gồm nhiều chi có quan hệ họ hàng.|A family can contain several related genera.~Panthera là chi của hổ và sư tử.|Tigers and lions are in the genus Panthera.~Panthera tigris là tên khoa học của loài hổ.|Panthera tigris is the scientific name for the tiger.');
 function tree(id,title,task,steps,names,hints){
  const ls=list(names),hs=list(hints),ss=steps.map(p);
