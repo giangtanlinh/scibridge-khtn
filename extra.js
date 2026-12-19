@@ -49,10 +49,16 @@ const sourceText=q=>({text:'SGK KHTN '+q.l.g+' · '+lessonNum(q.l),sheet:'Natura
 function qSource(q){
  return `<div class="qFoot">${q.src==='web'?q.l.refs.map(([title,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`).join(' · '):sourceText(q)}</div>`
 }
+// A model question may predate an added control. Keep its original settings
+// and supply the default only for the new, trailing controls.
+function modelSettings(q){
+ const cs=labs[q.l.id].controls;
+ return q.vs.length===cs.length?q.vs:q.vs.concat(defaults(cs).slice(q.vs.length))
+}
 function qVisual(q,answered=false){
  if(q.kind==='listen')return `<div class="hearLine">${soundButton(q.word[q.voice],q.voice,true)}<details ${answered?'open':''}><summary>${T('Hiện từ nếu không nghe được','Show word if audio is unavailable')}</summary><b>${txt(q.word,q.voice)}</b></details></div>`;
  if(q.kind!=='model')return '';
- const lab=labs[q.l.id],settings=q.vs.map((v,i)=>lab.controls[i].prompt?null:v);
+ const lab=labs[q.l.id],settings=modelSettings(q).map((v,i)=>lab.controls[i].prompt?null:v);
  const obs=lab.compute(...settings);
  return `<div class="quizModel"><div class="qVars">${settings.map((v,i)=>v==null?null:txt(lab.controls[i][0])+' · '+labelVal(lab.controls[i],v)).filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>${graphFrame(q.l.id,obs)}${answered?'':button('probe',ico('lab',18)+T('Thử đo trên mô phỏng','Measure in the simulation'),'secondary')}</div>`
 }
@@ -145,14 +151,16 @@ function openMeasure(){
  const q=test.items[test.i],id=q.l.id,a=labs[id];
  if(!q.vs)return;
  const challenge=a.controls.some(c=>c.prompt);
- const aim=a.controls.map((c,i)=>c.prompt?'':txt(c[0])+' · '+labelVal(c,q.vs[i])).filter(Boolean).join(' / ');
+ const target=modelSettings(q);
+ const aim=a.controls.map((c,i)=>c.prompt?'':txt(c[0])+' · '+labelVal(c,target[i])).filter(Boolean).join(' / ');
  const widgets=a.controls.map((c,i)=>c.length===3?`<div class="knob"><label for="mv${i}">${txt(c[0])}</label><div class="native"><select data-meter="${i}" id="mv${i}" ${challenge&&!c.prompt?'disabled':''}>${c.prompt?`<option value="" selected disabled>${txt(c.prompt)}</option>`:''}${choiceOrder(c).map(j=>`<option value="${j}" ${!c.prompt&&j===(challenge?q.vs[i]:c[2])?'selected':''}>${txt(c[1][j])}</option>`).join('')}</select>${ico('down',16)}</div></div>`:`<div class="knob"><div class="spread"><label for="mv${i}">${txt(c[0])}</label><output id="mo${i}"></output></div><input data-meter="${i}" id="mv${i}" type="range" min="${c[1]}" max="${c[2]}" step="${c[3]}" value="${c[4]}"></div>`).join('');
  modal(`<h2>${txt(a.title)}</h2><p>${challenge?T('Chọn nguy cơ của biển trong đề để xem kết quả.','Choose the hazard shown on this sign to see the result.'):T('Đặt các thông số theo đề rồi đọc bảng kết quả.','Set the controls as requested, then read the instruments.')}</p><p class="aim">${aim}</p><div class="expGrid"><div class="stage"><div id="probe"></div><div class="instruments" id="measures"></div></div><div>${widgets}</div></div><div class="actions end">${button('dismiss',T('Về câu hỏi','Back to question'),'primary')}</div>`,'zoom tester');drawMeter()
 }
 function drawMeter(){
  const q=test.items[test.i],a=labs[q.l.id],vs=$$('[data-meter]').map(e=>e.value===''?null:+e.value);
  a.controls.forEach((c,i)=>{if(c.length===6)$('#mo'+i).innerHTML=labelVal(c,vs[i])});
- const r=a.compute(...vs);$('#probe').innerHTML=graphFrame(q.l.id,r);
+ const r=a.compute(...vs),target=modelSettings(q);
+ if(a.interactive?.meter)a.interactive.meter(vs);else $('#probe').innerHTML=graphFrame(q.l.id,r);
  $('#measures').innerHTML=r.read.map(([k,v])=>`<div><span>${txt(k)}</span><strong>${dataVal(v)}</strong></div>`).join('');
- $('.aim').classList.toggle('rightSet',r.matched??(!r.pending&&vs.every((v,i)=>Math.abs(v-q.vs[i])<1e-6)))
+ $('.aim').classList.toggle('rightSet',r.matched??(!r.pending&&vs.every((v,i)=>Math.abs(v-target[i])<1e-6)))
 }
