@@ -1,0 +1,24 @@
+.ind-lab .stage{background:linear-gradient(160deg,#f6fbff,#e8f4ff);padding:14px 10px 12px}
+.ind-scene{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;overflow:visible}
+.ind-magnet{cursor:grab;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+.ind-magnet.grabbing{cursor:grabbing}
+.ind-hit{touch-action:none;pointer-events:all}
+.ind-magnet:focus-visible .ind-hit{stroke:#235bbd;stroke-width:3;stroke-dasharray:7 5}
+.ind-magnet:hover .ind-hit,.ind-magnet.grabbing .ind-hit{fill:#1773cc0f}
+.ind-pointer{transition:transform .105s ease-out;transform-origin:0 0}
+.ind-option{display:flex;align-items:center;gap:.65rem;font-weight:600;min-height:44px;cursor:pointer;margin-top:12px;color:#0a655e}
+.ind-option input{margin:0;width:20px;height:20px;accent-color:#087c73}
+.ind-lab .knobs .actions{margin-top:14px}
+.ind-recent{margin:7px 0 0;padding:10px 13px;border-radius:10px;background:#ecf4ff;line-height:1.48;color:#20486b;font-size:.94rem}
+.ind-recent strong{color:#0454ae}
+.ind-caption{margin-top:12px;padding-top:11px;border-top:1px solid #c3e9df;color:#21584f;font-size:.95rem}
+.ind-lab .expGrid{align-items:start}
+.ind-large{background:linear-gradient(160deg,#f6fbff,#e8f4ff)}
+.ind-large .ind-scene{max-height:78dvh}
+@media(max-width:540px){
+ .ind-lab .stage{padding:22px 5px 8px;margin-inline:-5px}
+ .ind-lab .stage .labZoom{top:3px;right:3px}
+ .ind-lab .segments{gap:6px}
+ .ind-lab .segments button{padding:8px 11px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.ind-pointer{transition:none}}

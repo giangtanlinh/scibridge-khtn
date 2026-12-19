@@ -33,6 +33,7 @@ function drawLab(){
   const i=+inp.dataset.lab;s.values[i]=+inp.value;const label=labelVal(a.controls[i],+inp.value);
   $('#out'+i).innerHTML=label;inp.setAttribute('aria-valuetext',$('#out'+i).textContent)
  }
+ if(a.interactive && $('#lab')?.nodeType===1)return a.interactive.mount(s);
  const r=a.compute(...s.values);
  $('#lab').innerHTML=graphFrame(id,r);
  const readings=$('#instruments'),why=$('#labWhy');
@@ -55,6 +56,7 @@ function journal(id){
 function actLab(a,v,el){
  const id=here.id,s=labState(id);
  animStop();
+ if(labs[id].interactive?.action(a,v,el,s))return;
  if(a==='switchLab'){
   const [i,j]=v.split('-').map(Number),vars=labs[id].controls;
   if(!vars[i].prompt&&s.values[i]!==j){
@@ -71,10 +73,11 @@ function actLab(a,v,el){
  else{
   if(a==='emptyLog')s.rows=[];
   if(a==='record'){
-   if(needsAnswer(labs[id],s.values))return;
-   if(s.rows.some(r=>r.every((z,i)=>z===s.values[i])))return notice(T('Đã ghi lần thử này. Hãy đổi một điều kiện.','Already recorded. Change one setting.'));
+   const sample=labs[id].interactive?.sample(s)??s.values;
+   if(needsAnswer(labs[id],sample))return;
+   if(s.rows.some(r=>r.every((z,i)=>z===sample[i])))return notice(T('Đã ghi lần thử này. Hãy đổi một điều kiện.','Already recorded. Change one setting.'));
    if(s.rows.length===8)s.rows.shift();
-   s.rows.push([...s.values]);notice(T('Đã ghi vào sổ quan sát.','Saved to the lab notebook.'))
+   s.rows.push([...sample]);notice(T('Đã ghi vào sổ quan sát.','Saved to the lab notebook.'))
   }
   put('log2:'+id,s.rows);$('#journal').innerHTML=journal(id)
  }
