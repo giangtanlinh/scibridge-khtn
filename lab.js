@@ -1,7 +1,10 @@
 'use strict';
 const labs=Object.create(null),spaces=Object.create(null);
 function labSet(id,title,task,controls,compute){labs[id]={title,task,controls,compute}}
-const defaults=c=>c.map(a=>a.length===3?a[2]:a[4]);
+// A prompted choice has no answer until the student selects one.
+const defaults=c=>c.map(a=>a.prompt?null:a.length===3?a[2]:a[4]);
+const choiceOrder=c=>c.order||c[1].map((_,j)=>j);
+const needsAnswer=(a,values)=>a.controls.some((c,i)=>c.prompt&&values[i]==null);
 const num=n=>Number(n.toFixed(3)).toLocaleString(lang?'en-US':'vi-VN',{maximumFractionDigits:3});
 const labState=id=>spaces[id]??={values:defaults(labs[id].controls),rows:stored('log2:'+id,[])};
 const labelVal=(c,v)=>c.length===3?txt(c[1][v]):num(v)+' '+esc(c[5]);
@@ -11,14 +14,16 @@ function graphFrame(id,r){
 }
 function labView(id){
  const a=labs[id],s=labState(id),vars=a.controls;
+ if($('#lab')?.dataset?.lesson!==id)vars.forEach((c,i)=>{if(c.prompt)s.values[i]=null});
+ const waiting=needsAnswer(a,s.values);
  return `<div class="panel expPanel">
  <div class="spread expTitle"><h2>${ico('lab',24)}${txt(a.title)}</h2><span>${T('Mô hình minh hoạ','Illustrative model')}</span></div>
  <p class="task">${dual(a.task)}</p>
- <div class="expGrid"><div class="stage"><div id="lab"></div>${iconBtn('labBig','enlarge',T('Phóng to hình','Enlarge diagram'),'labZoom')}<div class="instruments" id="instruments"></div></div>
+ <div class="expGrid"><div class="stage"><div id="lab" data-lesson="${id}"></div>${iconBtn('labBig','enlarge',T('Phóng to hình','Enlarge diagram'),'labZoom')}<div class="instruments" id="instruments"${waiting?' hidden':''}></div></div>
  <div class="knobs">${vars.map((c,i)=>`<div class="knob"><div class="spread"><label id="lbl${i}" for="var${i}">${txt(c[0])}</label>${c.length===3?'':`<output for="var${i}" id="out${i}"></output>`}</div>
- ${c.length===3?`<div class="segments" role="group" aria-labelledby="lbl${i}">${c[1].map((p,j)=>button('switchLab',txt(p),'',i+'-'+j,`aria-pressed="${j===s.values[i]}"`)).join('')}</div>`:`<input data-lab="${i}" id="var${i}" type="range" min="${c[1]}" max="${c[2]}" step="${c[3]}" value="${s.values[i]}"><div class="ends"><span>${labelVal(c,c[1])}</span><span>${labelVal(c,c[2])}</span></div>`}</div>`).join('')}
- <div class="actions">${experimentButton(id)}${button('record',ico('practice',18)+T('Ghi kết quả','Record'),'primary')+button('labReset',T('Đặt lại','Reset'),'secondary')}</div></div></div>
- <div class="labFinding"><strong>${ico('bulb')}${T('Giải thích hiện tượng','What is happening?')}</strong><div id="labWhy" aria-live="polite"></div></div><div id="journal">${journal(id)}</div>
+ ${c.length===3?`<div class="segments" role="group" aria-labelledby="lbl${i}">${choiceOrder(c).map(j=>button('switchLab',txt(c[1][j]),'',i+'-'+j,`aria-pressed="${j===s.values[i]}"`)).join('')}</div>`:`<input data-lab="${i}" id="var${i}" type="range" min="${c[1]}" max="${c[2]}" step="${c[3]}" value="${s.values[i]}"><div class="ends"><span>${labelVal(c,c[1])}</span><span>${labelVal(c,c[2])}</span></div>`}</div>`).join('')}
+ <div class="actions">${experimentButton(id)}${button('record',ico('practice',18)+T('Ghi kết quả','Record'),'primary','',waiting?'disabled':'')+button('labReset',T('Đặt lại','Reset'),'secondary')}</div></div></div>
+ <div class="labFinding"${waiting?' hidden':''}><strong>${ico('bulb')}${T('Giải thích hiện tượng','What is happening?')}</strong><div id="labWhy" aria-live="polite"></div></div><div id="journal">${waiting?'':journal(id)}</div>
  <details class="labSource"><summary>${T('Đối chiếu với hình trong sách','Compare with the textbook')}</summary>${figure(byId[id])}</details>
  <div class="actions end">${button('pane',ico('practice')+T('Luyện tập','Practice'),'primary','quiz')}</div></div>`
 }
@@ -30,8 +35,17 @@ function drawLab(){
  }
  const r=a.compute(...s.values);
  $('#lab').innerHTML=graphFrame(id,r);
- $('#instruments').innerHTML=r.read.map(([k,v])=>`<div><span>${txt(k)}</span><strong>${dataVal(v)}</strong></div>`).join('');
- $('#labWhy').innerHTML=dual(r.explain)
+ const readings=$('#instruments'),why=$('#labWhy');
+ if(a.controls.some(c=>c.prompt)){
+  const pending=!!r.pending;
+  readings.hidden=pending;
+  const panel=$('.labFinding');
+  panel.hidden=pending;
+  $('.expPanel [data-act="record"]').disabled=pending;
+  $('#journal').innerHTML=pending?'':journal(id);
+ }
+ readings.innerHTML=r.read.map(([k,v])=>`<div><span>${txt(k)}</span><strong>${dataVal(v)}</strong></div>`).join('');
+ why.innerHTML=r.pending?'':(r.feedback?'<b>'+txt(r.feedback)+'. </b>':'')+dual(r.explain)
 }
 function journal(id){
  const a=labs[id],s=labState(id);
@@ -42,13 +56,22 @@ function actLab(a,v,el){
  const id=here.id,s=labState(id);
  animStop();
  if(a==='switchLab'){
-  const [i,j]=v.split('-').map(Number);s.values[i]=j;
+  const [i,j]=v.split('-').map(Number),vars=labs[id].controls;
+  if(!vars[i].prompt&&s.values[i]!==j){
+   vars.forEach((c,k)=>{
+    if(!c.prompt)return;
+    s.values[k]=null;
+    for(const b of $$('button', $(`[aria-labelledby="lbl${k}"]`)))b.setAttribute('aria-pressed','false')
+   })
+  }
+  s.values[i]=j;
   for(const b of $$('button',el.parentElement))b.setAttribute('aria-pressed',String(b===el));drawLab()
  }else if(a==='labReset'){s.values=defaults(labs[id].controls);render()}
  else if(a==='labBig')modal(graphFrame(id,labs[id].compute(...s.values)),'zoom fullscreenDiagram');
  else{
   if(a==='emptyLog')s.rows=[];
   if(a==='record'){
+   if(needsAnswer(labs[id],s.values))return;
    if(s.rows.some(r=>r.every((z,i)=>z===s.values[i])))return notice(T('Đã ghi lần thử này. Hãy đổi một điều kiện.','Already recorded. Change one setting.'));
    if(s.rows.length===8)s.rows.shift();
    s.rows.push([...s.values]);notice(T('Đã ghi vào sổ quan sát.','Saved to the lab notebook.'))

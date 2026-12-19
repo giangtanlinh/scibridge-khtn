@@ -136,3 +136,12 @@
 @media(max-width:385px){.bar nav a{font-size:.78rem}.bar nav{gap:2px}.bar nav a .icon{width:17px}}
 @media(max-width:355px){.bar nav a{font-size:.73rem}.bar{width:96%}.bar nav{gap:1px}}
 
+
+.expPanel .instruments[hidden],.expPanel .labFinding[hidden],.tester .instruments:empty{display:none}
+.expPanel [data-act="record"]:disabled{background:#e2e9f1;color:#52667d;opacity:1;cursor:not-allowed;box-shadow:none}
+.expPanel:has([data-lesson="6-2"]) .segments button{min-width:44px;min-height:44px}
+.expPanel:has([data-lesson="6-2"]) .segments[aria-labelledby="lbl1"] button{flex:1 0 auto}
+@media(max-width:540px){
+ .expPanel:has([data-lesson="6-2"]) .segments[aria-labelledby="lbl0"]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .expPanel:has([data-lesson="6-2"]) .segments[aria-labelledby="lbl0"] button{padding-inline:4px;min-width:0}
+}

@@ -19,7 +19,7 @@ function slides(l){
  const words=l.vocab.map((w,i)=>[w,i]).sort(([u,i],[v,j])=>{const rank=(w,i)=>[0,1].some(k=>(' '+fold(p[k])+' ').includes(' '+fold(w[k])+' '))?0:1+((i-idx*2+l.vocab.length*2)%l.vocab.length);return rank(u,i)-rank(v,j)}).slice(0,3);
  const r=labState(l.id);
  const visual=idx===0?`<div class="bookShot"><div class="spread"><h3>${T('Quan sát hình','Observe')}</h3>${iconBtn('zoom','enlarge',T('Phóng to','Enlarge'))}</div>${figure(l)}</div>`:last?
- `<div class="slideModel">${button('pane',graphFrame(l.id,a.compute(...r.values)),'miniLab','lab')}<div class="modelName">${ico('lab',18)}${txt(a.title)}</div>${button('pane',T('Thử mô phỏng','Open simulation'),'primary','lab')}</div>`:
+ `<div class="slideModel">${button('pane',graphFrame(l.id,a.compute(...r.values.map((v,i)=>a.controls[i].prompt?null:v))),'miniLab','lab')}<div class="modelName">${ico('lab',18)}${txt(a.title)}</div>${button('pane',T('Thử mô phỏng','Open simulation'),'primary','lab')}</div>`:
  `<div class="quickBox"><img src="media/cards/${l.art}.webp" alt=""><div class="quickBody">${quickCheck(l,idx)}</div></div>`;
  return `<div class="panel deck">${nav}<div class="slideStory" aria-live="polite"><div class="storyCopy">
  <div class="ideaWords">${dual(p)}</div>
@@ -52,8 +52,9 @@ function qSource(q){
 function qVisual(q,answered=false){
  if(q.kind==='listen')return `<div class="hearLine">${soundButton(q.word[q.voice],q.voice,true)}<details ${answered?'open':''}><summary>${T('Hiện từ nếu không nghe được','Show word if audio is unavailable')}</summary><b>${txt(q.word,q.voice)}</b></details></div>`;
  if(q.kind!=='model')return '';
- const lab=labs[q.l.id],obs=lab.compute(...q.vs);
- return `<div class="quizModel"><div class="qVars">${q.vs.map((v,i)=>txt(lab.controls[i][0])+' · '+labelVal(lab.controls[i],v)).map(x=>'<span>'+x+'</span>').join('')}</div>${graphFrame(q.l.id,obs)}${answered?'':button('probe',ico('lab',18)+T('Thử đo trên mô phỏng','Measure in the simulation'),'secondary')}</div>`
+ const lab=labs[q.l.id],settings=q.vs.map((v,i)=>lab.controls[i].prompt?null:v);
+ const obs=lab.compute(...settings);
+ return `<div class="quizModel"><div class="qVars">${settings.map((v,i)=>v==null?null:txt(lab.controls[i][0])+' · '+labelVal(lab.controls[i],v)).filter(Boolean).map(x=>'<span>'+x+'</span>').join('')}</div>${graphFrame(q.l.id,obs)}${answered?'':button('probe',ico('lab',18)+T('Thử đo trên mô phỏng','Measure in the simulation'),'secondary')}</div>`
 }
 function orderQ(q){
  return q.kind==='tf'?(q.a[0][1]==='True'?[0,1]:[1,0]):shuffle(q.a.map((_,i)=>i))
@@ -143,14 +144,15 @@ function experimentButton(id){
 function openMeasure(){
  const q=test.items[test.i],id=q.l.id,a=labs[id];
  if(!q.vs)return;
- const aim=a.controls.map((c,i)=>txt(c[0])+' · '+labelVal(c,q.vs[i])).join(' / ');
- const widgets=a.controls.map((c,i)=>c.length===3?`<div class="knob"><label for="mv${i}">${txt(c[0])}</label><div class="native"><select data-meter="${i}" id="mv${i}">${c[1].map((p,j)=>`<option value="${j}" ${j===c[2]?'selected':''}>${txt(p)}</option>`).join('')}</select>${ico('down',16)}</div></div>`:`<div class="knob"><div class="spread"><label for="mv${i}">${txt(c[0])}</label><output id="mo${i}"></output></div><input data-meter="${i}" id="mv${i}" type="range" min="${c[1]}" max="${c[2]}" step="${c[3]}" value="${c[4]}"></div>`).join('');
- modal(`<h2>${txt(a.title)}</h2><p>${T('Đặt các thông số theo đề rồi đọc bảng kết quả.','Set the controls as requested, then read the instruments.')}</p><p class="aim">${aim}</p><div class="expGrid"><div class="stage"><div id="probe"></div><div class="instruments" id="measures"></div></div><div>${widgets}</div></div><div class="actions end">${button('dismiss',T('Về câu hỏi','Back to question'),'primary')}</div>`,'zoom tester');drawMeter()
+ const challenge=a.controls.some(c=>c.prompt);
+ const aim=a.controls.map((c,i)=>c.prompt?'':txt(c[0])+' · '+labelVal(c,q.vs[i])).filter(Boolean).join(' / ');
+ const widgets=a.controls.map((c,i)=>c.length===3?`<div class="knob"><label for="mv${i}">${txt(c[0])}</label><div class="native"><select data-meter="${i}" id="mv${i}" ${challenge&&!c.prompt?'disabled':''}>${c.prompt?`<option value="" selected disabled>${txt(c.prompt)}</option>`:''}${choiceOrder(c).map(j=>`<option value="${j}" ${!c.prompt&&j===(challenge?q.vs[i]:c[2])?'selected':''}>${txt(c[1][j])}</option>`).join('')}</select>${ico('down',16)}</div></div>`:`<div class="knob"><div class="spread"><label for="mv${i}">${txt(c[0])}</label><output id="mo${i}"></output></div><input data-meter="${i}" id="mv${i}" type="range" min="${c[1]}" max="${c[2]}" step="${c[3]}" value="${c[4]}"></div>`).join('');
+ modal(`<h2>${txt(a.title)}</h2><p>${challenge?T('Chọn nguy cơ của biển trong đề để xem kết quả.','Choose the hazard shown on this sign to see the result.'):T('Đặt các thông số theo đề rồi đọc bảng kết quả.','Set the controls as requested, then read the instruments.')}</p><p class="aim">${aim}</p><div class="expGrid"><div class="stage"><div id="probe"></div><div class="instruments" id="measures"></div></div><div>${widgets}</div></div><div class="actions end">${button('dismiss',T('Về câu hỏi','Back to question'),'primary')}</div>`,'zoom tester');drawMeter()
 }
 function drawMeter(){
- const q=test.items[test.i],a=labs[q.l.id],vs=$$('[data-meter]').map(e=>+e.value);
+ const q=test.items[test.i],a=labs[q.l.id],vs=$$('[data-meter]').map(e=>e.value===''?null:+e.value);
  a.controls.forEach((c,i)=>{if(c.length===6)$('#mo'+i).innerHTML=labelVal(c,vs[i])});
  const r=a.compute(...vs);$('#probe').innerHTML=graphFrame(q.l.id,r);
  $('#measures').innerHTML=r.read.map(([k,v])=>`<div><span>${txt(k)}</span><strong>${dataVal(v)}</strong></div>`).join('');
- $('.aim').classList.toggle('rightSet',vs.every((v,i)=>Math.abs(v-q.vs[i])<1e-6))
+ $('.aim').classList.toggle('rightSet',r.matched??(!r.pending&&vs.every((v,i)=>Math.abs(v-q.vs[i])<1e-6)))
 }

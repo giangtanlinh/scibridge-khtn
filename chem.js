@@ -35,9 +35,43 @@ add('6-1','Theo dõi sự sống|Watching life grow','Đổi ngày quan sát. M�
 let h=[0,0,1,2,4,6,8,10,12][d];
 return out(tag(300,34,`Ngày ${d}|Day ${d}`,118)+plant(171,h*11)+g(425,210,oval(0,33,83,12,cloud)+path('M-65 18L-44 -21L-9 -36L42 -16L65 22Q0 43 -65 18Z',gray)+path('M-65 18L-44 -21L-9 -36L-19 4Z','#b7cbd9')+path('M-19 4L42 -16L65 22Q-6 41 -65 18Z',navy))+txt(171,288,'Hạt đậu|Bean')+txt(425,288,'Viên đá|Stone'),[['Chồi đậu|Bean shoot',h+' cm'],['Đá lớn thêm|Stone growth','0 cm']],h?'Chiều cao chồi tăng dần trong ví dụ này. Khả năng lớn lên là một dấu hiệu của sự sống.|The shoot grows taller in this example. Growth is one sign of life.':'Chưa thấy chồi không có nghĩa là hạt đã chết. Hãy tiếp tục quan sát.|The seed may be alive before a shoot appears. Keep observing.');
 });
-add('6-2','Nhận diện nguy cơ|Spot the hazard','Ghép biển cảnh báo với nguy cơ trong phòng học.|Match the sign to the hazard in the science room.',[select('Biển báo|Sign',['A','B','C']),select('Nguy cơ|Hazard',['Điện giật|Electric shock','Dễ cháy|Flammable','Độc|Toxic'],1)],(i,j)=>{
-let hazard=['Điện giật|Electric shock','Dễ cháy|Flammable','Độc|Toxic'][i],icon=[path('M6 -67L-37 6H-5L-17 65L36 -17H4L25 -67Z',ink),path('M-8 -64Q35 -39 28 -8Q47 -23 43 -40Q72 56 0 54Q-68 52 -36 -18Q-35 2 -22 1Q6 -30 -8 -64Z',ink)+path('M0 -2Q-38 52 1 51Q35 48 0 -2Z',milk),line(-43,18,43,58,ink,12)+line(43,18,-43,58,ink,12)+dot(0,-25,37,ink)+box(-18,-17,36,38,ink)+dot(-14,-25,10,milk)+dot(14,-25,10,milk)+path('M0 -19L-5 -6H5Z',milk)][i];
-return out(g(155,150,(i?path('M0 -115L115 0L0 115L-115 0Z',milk,red,9):path('M0 -121L117 86H-117Z',yellow,ink,9))+icon)+txt(436,104,`Biển ${ 'ABC'[i]}|Sign ${ 'ABC'[i]}`,navy,24)+tag(436,171,i===j?'Chính xác|Correct':'Thử lại|Try again',172,i===j?mint:'#ffedca',i===j?teal:amber,21)+txt(436,223,hazard),[['Ý nghĩa|Meaning',hazard]],['Tia sét báo nguy cơ điện giật. Tránh tiếp xúc và báo cho giáo viên.|The lightning bolt warns of electric shock. Keep clear and tell your teacher.','Ngọn lửa cảnh báo chất dễ cháy. Tránh nguồn nhiệt và lửa.|The flame warns of a flammable substance. Keep away from heat and flames.','Đầu lâu cảnh báo độc tính cấp. Không chạm, nếm hoặc ngửi trực tiếp.|The skull warns of acute toxicity. Do not touch, taste or sniff the material.'][i]);
+// Keep A–C and their stored choice indices compatible with earlier notebooks.
+const hazardLabels=['Điện giật|Electric shock','Dễ cháy|Flammable','Độc|Toxic','Ăn mòn|Corrosive','Dễ nổ|Explosive'];
+const hazardChoice=select('Nguy cơ|Hazard',hazardLabels);
+hazardChoice.prompt=pair('Chọn nguy cơ|Choose a hazard');
+hazardChoice.order=[1,3,0,4,2];
+const signCodes=['A','B','C','D','E'];
+const explanations=[
+ 'Tia sét cảnh báo nguy cơ điện giật. Hãy tránh xa và báo cho giáo viên.|The lightning bolt warns of electric shock. Keep clear and tell your teacher.',
+ 'Ngọn lửa cảnh báo chất dễ cháy. Giữ chất này cách xa nguồn nhiệt và ngọn lửa.|The flame warns of a flammable substance. Keep it away from heat and flames.',
+ 'Đầu lâu và hai xương chéo cảnh báo độc tính cấp. Không chạm, nếm hoặc ngửi trực tiếp.|The skull and crossbones warn of acute toxicity. Do not touch, taste or sniff the substance.',
+ 'Giọt chất lỏng rơi xuống bàn tay và kim loại cảnh báo nguy cơ ăn mòn. Chất này có thể gây bỏng da hoặc tổn thương mắt nghiêm trọng.|The drops falling on a hand and metal warn of corrosion. The substance may cause skin burns or serious eye damage.',
+ 'Hình vật nổ và các mảnh văng cảnh báo nguy cơ nổ. Không tự ý cầm hoặc di chuyển vật có biển này. Hãy báo cho giáo viên.|The explosion and flying fragments warn of an explosion hazard. Do not handle or move the item. Tell your teacher.'
+];
+const black='#101d29';
+const tube=(x,y,deg)=>g(x,y,'<g transform="rotate('+deg+')">'+
+ path('M-28 -9H21V9H-28A9 9 0 0 1 -28 -9Z',milk,black,3.5)+line(21,-12,21,12,black,3.5)+path('M-33 0L-12 -5L20 5H-28Q-33 5 -33 0Z',black)+'</g>');
+const drop=(x,y)=>g(x,y,path('M0 -9Q-10 5 0 6Q10 5 0 -9Z',black));
+const hazardIcons=[
+ path('M6 -67L-37 6H-5L-17 65L36 -17H4L25 -67Z',black),
+ path('M-8 -64Q35 -39 28 -8Q47 -23 43 -40Q72 56 0 54Q-68 52 -36 -18Q-35 2 -22 1Q6 -30 -8 -64Z',black)+path('M0 -2Q-38 52 1 51Q35 48 0 -2Z',milk),
+ line(-43,18,43,54,black,10)+line(43,18,-43,54,black,10)+rep(4,k=>g(k%2?43:-43,k<2?18:54,dot(0,-4,6,black)+dot(0,4,6,black)))+dot(0,-26,35,black)+box(-18,-18,36,36,black,5)+dot(-14,-26,10,milk)+dot(14,-26,10,milk)+path('M0 -19L-5 -6H5Z',milk)+rep(3,k=>line(-9+9*k,11,-9+9*k,18,milk,2.3)),
+ tube(-46,-32,25)+tube(31,-41,155)+drop(-26,0)+drop(10,-10)+
+ path('M-58 31H-36L-32 37L-27 31L-23 38L-19 31H-8V49H-58Z',black)+
+ path('M69 19L51 15Q38 7 26 8L17 14L12 21L6 16L-11 23Q-15 29 -6 30L9 27L24 31L3 35Q-2 42 8 43L34 47L53 40L69 43Z',black)+
+ path('M-35 19L-44 11M-27 15L-28 9M-20 20L-13 13M4 3L-3 -3M14 3L22 -4','none',black,3),
+ path('M-46 10Q-59 35 -38 50Q-20 65 4 50L-3 38L-17 40L-12 27L-32 32L-28 17Z',black)+
+ path('M-36 13L-58 -14L-29 -1L-39 -46L-14 -17L-7 -69L3 -27L40 -51L20 -12L72 -14L28 6L57 26L15 23L25 55L-1 30L32 15L6 11L31 -2L0 4L9 -20L-8 -4L-13 -29L-16 11Z',black)+
+ path('M-68 -5L-83 -1L-69 7ZM-32 -57L-23 -74L-18 -56ZM40 -23L54 -34L53 -20ZM51 9L77 2L67 16ZM-6 56L7 67L-11 73Z',black)+dot(11,-53,4,black)+dot(40,50,4,black)+dot(-55,-29,4,black)
+];
+add('6-2','Nhận diện nguy cơ|Spot the hazard','Chọn một biển báo, sau đó chọn nguy cơ để xem kết quả.|Choose a sign, then select a hazard to see the result.',[select('Biển báo|Sign',signCodes),hazardChoice],(i,j)=>{
+ const symbol=g(153,157,(i?path('M0 -119L119 0L0 119L-119 0Z',milk,'#d42b31',9):path('M0 -121L117 86H-117Z',yellow,black,9))+hazardIcons[i]);
+ const title=txt(435,133,'Biển '+signCodes[i]+'|Sign '+signCodes[i],navy,31);
+ if(j==null)return {svg:symbol+title+txt(435,188,local(hazardChoice.prompt),sky,22),pending:true,read:[],explain:['','']};
+ const match=i===j,feedback=match?'Chính xác|Correct':'Thử lại|Try again';
+ const r=out(symbol+title+tag(435,192,feedback,181,match?mint:'#ffedca',match?teal:amber,22),[['Ý nghĩa|Meaning',hazardLabels[i]]],explanations[i]);
+ r.matched=match; r.feedback=pair(feedback);
+ return r
 });
 add('6-9','Chất nào tan trong nước?|Which substances dissolve?','So sánh ba mẫu sau khi khuấy trong 100 g nước ở 20 °C.|Compare three samples after stirring in 100 g of water at 20 °C.',[select(sample,['Muối ăn|Salt','Đường|Sugar','Cát|Sand']),slide(m0,5,50,5,25,'g')],(i,m)=>{
 let dis=Math.min([36,50,0][i],m),solid=m-dis;
