@@ -22,7 +22,7 @@
 .om-switch:focus-visible,.om-switch:hover{box-shadow:inset 0 0 0 2px #478edd8c;background:#3889dc0a}
 .om-switch:active{background:#3680e522}
 .om-dial{display:grid;grid-template-columns:25% minmax(0,1fr) 25%;align-items:stretch;background:white;box-shadow:0 3px 6px #1431570b}
-.om-r{top:12.81%;left:50.75%;height:14.05%;width:30%;border:clamp(2px,.48cqw,4px) solid #173b59;border-radius:1cqw}
+.om-r{grid-template-columns:1fr;top:13.64%;left:54.25%;height:12.4%;width:23%;border:clamp(2px,.48cqw,4px) solid #173b59;border-radius:1cqw}
 .om-u{top:82.23%;left:33.5%;height:15.08%;width:33%;border:1.6px solid #abc7e8;border-radius:2.6cqw}
 .om-step{position:relative;min-width:0;line-height:1;padding:0;touch-action:manipulation;color:#155dc1;font-size:clamp(18px,4.6cqw,37px);font-weight:600;background:#e5f1ff}
 .om-step:enabled:hover{background:#c9e4ff;color:#063e95}
@@ -65,7 +65,7 @@ dialog.om-dialog{width:min(97%,1130px);max-height:97dvh;padding:16px 22px}
  .om-lab .om-board{max-width:675px}
 }
 @container (max-width:450px){
- .om-r{width:32%;left:49.75%;height:17%;top:11.34%}
+ .om-r{width:25%;left:53.25%;height:16%;top:11.84%}
  .om-u{width:38%;left:31%;height:17%;top:81%}
  .om-step:after{position:absolute;content:'';inset:-6px -3px}
  .om-svg text{font-size:33px}

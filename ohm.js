@@ -4,8 +4,8 @@
  const id='9-11';
  const title=['Điện trở và dòng điện','Resistance and current'];
  const task=[
-  'Bấm khóa K để đóng hoặc mở mạch. Kéo ngang, bấm vào số hoặc dùng nút − và + ngay trên điện trở và nguồn điện.',
-  'Click switch K to open or close the circuit. Drag a value, click to type, or use − and + on the resistor and the power supply.'
+  'Bấm khóa K để đóng hoặc mở mạch. Kéo ngang trên số đo hoặc bấm vào số để chỉnh điện trở và điện áp nguồn.',
+  'Click switch K to open or close the circuit. Drag a value horizontally or click to enter the resistance or supply voltage.'
  ];
  const controls=[
   [['Điện áp nguồn U','Supply voltage U'],0,6,.5,3,'V'],
@@ -84,12 +84,11 @@
   return {read:m.read,explain:m.explain,svg:`<g transform="translate(40 2) scale(.65)">${scene(m)}</g>`}
  }
  const units=i=>controls[i][5];
- const controlName=(i,more)=>i?(more?T('Tăng điện trở','Increase resistance'):T('Giảm điện trở','Decrease resistance')):
-                               (more?T('Tăng điện áp nguồn','Increase supply voltage'):T('Giảm điện áp nguồn','Decrease supply voltage'));
+ const supplyAction=more=>more?T('Tăng điện áp nguồn','Increase supply voltage'):T('Giảm điện áp nguồn','Decrease supply voltage');
  function adjuster(i){
   const name=txt(controls[i][0]),unit=units(i);
   const tip=T('Kéo ngang hoặc bấm để nhập','Drag horizontally or click to type');
-  const step=d=>`<button type="button" class="om-step" data-dir="${d}" aria-label="${controlName(i,d>0)}" title="${controlName(i,d>0)}">${d>0?'+':'−'}</button>`;
+  const step=d=>i===1?'':`<button type="button" class="om-step" data-dir="${d}" aria-label="${supplyAction(d>0)}" title="${supplyAction(d>0)}">${d>0?'+':'−'}</button>`;
   return `<div role="group" aria-label="${name}" class="om-dial ${i?'om-r':'om-u'}" data-index="${i}">
    ${step(-1)}
    <div class="om-edit">
@@ -189,7 +188,7 @@
     const x=s.values[i];
     digits.textContent=num(x);
     value.setAttribute('aria-label',txt(controls[i][0])+' '+num(x)+' '+units(i)+'. '+value.title);
-    buttons[0].disabled=x<=lo;buttons[1].disabled=x>=hi
+    for(const b of buttons)b.disabled=+b.dataset.dir<0?x<=lo:x>=hi
    }
   }
   function wire(container,zoom=false){
