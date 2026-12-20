@@ -52,7 +52,7 @@ function journal(id){
  const a=labs[id],s=labState(id);
  if(!s.rows.length)return '';
  const control=i=>a.controls[i]??a.interactive?.extraControl?.(i);
- return `<div class="spread recordHeader"><h3>${T('Sổ quan sát','Lab notebook')} · ${s.rows.length}/8</h3>${button('emptyLog',T('Xoá bảng','Clear table'),'link')}</div><div class="log"><table><thead><tr><th>${T('Lần','Trial')}</th><th>${T('Điều kiện','Settings')}</th><th>${T('Kết quả','Readings')}</th></tr></thead><tbody>${s.rows.map((vs,k)=>`<tr><th>${k+1}</th><td>${vs.map((v,i)=>`<div>${txt(control(i)[0])} · <b>${labelVal(control(i),v)}</b></div>`).join('')}</td><td>${a.compute(...vs).read.map(([l,v])=>`<div>${txt(l)} · <b>${dataVal(v)}</b></div>`).join('')}</td></tr>`).join('')}</tbody></table></div>`
+ return `<div class="spread recordHeader"><h3>${T('Sổ quan sát','Lab notebook')} · ${s.rows.length}/8</h3>${button('emptyLog',T('Xoá bảng','Clear table'),'link')}</div><div class="log"><table><thead><tr><th>${T('Lần','Trial')}</th><th>${T('Điều kiện','Settings')}</th><th>${T('Kết quả','Readings')}</th></tr></thead><tbody>${s.rows.map((vs,k)=>`<tr><th>${k+1}</th>${a.interactive?.log?.(vs)||`<td>${vs.map((v,i)=>`<div>${txt(control(i)[0])} · <b>${labelVal(control(i),v)}</b></div>`).join('')}</td><td>${a.compute(...vs).read.map(([l,v])=>`<div>${txt(l)} · <b>${dataVal(v)}</b></div>`).join('')}</td>`}</tr>`).join('')}</tbody></table></div>`
 }
 function actLab(a,v,el){
  const id=here.id,s=labState(id);
