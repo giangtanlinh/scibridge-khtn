@@ -51,7 +51,8 @@ function drawLab(){
 function journal(id){
  const a=labs[id],s=labState(id);
  if(!s.rows.length)return '';
- return `<div class="spread recordHeader"><h3>${T('Sổ quan sát','Lab notebook')} · ${s.rows.length}/8</h3>${button('emptyLog',T('Xoá bảng','Clear table'),'link')}</div><div class="log"><table><thead><tr><th>${T('Lần','Trial')}</th><th>${T('Điều kiện','Settings')}</th><th>${T('Kết quả','Readings')}</th></tr></thead><tbody>${s.rows.map((vs,k)=>`<tr><th>${k+1}</th><td>${vs.map((v,i)=>`<div>${txt(a.controls[i][0])} · <b>${labelVal(a.controls[i],v)}</b></div>`).join('')}</td><td>${a.compute(...vs).read.map(([l,v])=>`<div>${txt(l)} · <b>${dataVal(v)}</b></div>`).join('')}</td></tr>`).join('')}</tbody></table></div>`
+ const control=i=>a.controls[i]??a.interactive?.extraControl?.(i);
+ return `<div class="spread recordHeader"><h3>${T('Sổ quan sát','Lab notebook')} · ${s.rows.length}/8</h3>${button('emptyLog',T('Xoá bảng','Clear table'),'link')}</div><div class="log"><table><thead><tr><th>${T('Lần','Trial')}</th><th>${T('Điều kiện','Settings')}</th><th>${T('Kết quả','Readings')}</th></tr></thead><tbody>${s.rows.map((vs,k)=>`<tr><th>${k+1}</th><td>${vs.map((v,i)=>`<div>${txt(control(i)[0])} · <b>${labelVal(control(i),v)}</b></div>`).join('')}</td><td>${a.compute(...vs).read.map(([l,v])=>`<div>${txt(l)} · <b>${dataVal(v)}</b></div>`).join('')}</td></tr>`).join('')}</tbody></table></div>`
 }
 function actLab(a,v,el){
  const id=here.id,s=labState(id);
@@ -75,7 +76,7 @@ function actLab(a,v,el){
   if(a==='record'){
    const sample=labs[id].interactive?.sample(s)??s.values;
    if(needsAnswer(labs[id],sample))return;
-   if(s.rows.some(r=>r.every((z,i)=>z===sample[i])))return notice(T('Đã ghi lần thử này. Hãy đổi một điều kiện.','Already recorded. Change one setting.'));
+   if(s.rows.some(r=>r.length===sample.length&&r.every((z,i)=>z===sample[i])))return notice(T('Đã ghi lần thử này. Hãy đổi một điều kiện.','Already recorded. Change one setting.'));
    if(s.rows.length===8)s.rows.shift();
    s.rows.push([...sample]);notice(T('Đã ghi vào sổ quan sát.','Saved to the lab notebook.'))
   }
