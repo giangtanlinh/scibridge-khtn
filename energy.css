@@ -1,0 +1,99 @@
+/* Mechanical energy labs. Keep the lesson's native controls and typographic scale. */
+.en-lab .expGrid,.en-big-layout{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(318px,1fr);align-items:center;gap:clamp(18px,2vw,30px)}
+.en-lab .stage,.en-probe .stage{background:linear-gradient(160deg,#f7fbff,#edf6ff);padding:12px;min-width:0}
+.en-lab .stage .labZoom{top:12px;right:12px;width:38px;height:38px;border-radius:11px}
+.en-lab #lab{border-radius:0}
+.en-play,.en-masses,.en-line,.en-ends,.en-double,.en-amplitude,.en-time,.en-laws{display:flex;align-items:center;gap:8px}
+.en-play{margin:0 0 10px}
+.en-lab .en-play{margin-right:48px}
+.en-play button,.en-settings button{padding:7px 12px;line-height:1.22;min-height:38px;border-radius:10px;color:#214b71;border:1px solid #c9dcee;background:#fff;font-size:.92rem;font-weight:645}
+.en-play button[aria-pressed=true],.en-settings button[aria-pressed=true]{border-color:#75acef;background:#e7f2ff;color:#074da7}
+.en-play .en-run{display:inline-flex;align-items:center;justify-content:center;background:#145ecc;color:#fff;border-color:#145ecc;min-width:119px;gap:8px}
+.en-play .en-run::before{content:"";display:block;border:6px solid transparent;border-right:0;border-left:10px solid currentColor}
+.en-play .en-run.en-running::before{width:4px;height:13px;border:0;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.en-play .en-slow{margin-left:auto}
+.en-play button:hover:enabled,.en-settings button:hover:enabled{border-color:#186cd9;box-shadow:0 0 0 2px #187bcc1e}
+.en-play .en-run:enabled:hover{background:#034cae}
+.en-play button:disabled,.en-settings button:disabled{color:#61748a;background:#f4f7fb;border-color:#dfeaf4}
+.en-scene{position:relative;margin:auto;isolation:isolate;border-radius:12px;box-shadow:inset 0 0 0 1px #d7e6f4;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;container-type:inline-size}
+.en-scene svg{width:100%;height:auto;display:block;pointer-events:none;font-variant-numeric:tabular-nums}
+.en-hits,.en-hit{position:absolute}
+.en-hits{inset:0}
+.en-hit{transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:50%;min-height:39px;min-width:39px}
+.en-hit:hover,.en-hit:focus-visible,.en-moving{outline:3px solid #1e77d963;background:#1d70c709;outline-offset:0}
+.en-hit:focus-visible{outline-color:#0e5fc7}
+.en-hit.en-moving{cursor:grabbing}
+.en-altitude{cursor:ns-resize}
+.en-datum,.en-ruler{cursor:ns-resize;border-radius:11px}
+.en-ruler:hover,.en-ruler.en-moving{background:#26af9d18;outline:none}
+.en-velocity{cursor:ew-resize}
+.en-cord{cursor:grab}
+.en-bob,.en-ball{z-index:1}
+.en-time{padding:6px 6px 0;gap:20px;justify-content:space-between}
+.en-time span{flex-shrink:0;min-width:86px;color:#385571;text-align:right;font-size:.94rem;font-weight:620;font-variant-numeric:tabular-nums}
+.en-time input,.en-settings input{height:28px;cursor:pointer;margin:1px 0 0;display:block;width:100%;min-width:0;padding:0;accent-color:#1764c6}
+.en-lab .instruments.en-cards,.en-dialog .instruments.en-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
+.en-cards .en-number{--tone:#135cb7;display:grid;align-items:center;align-content:space-between;gap:3px;border:1px solid #deecfa;border-radius:12px;line-height:1.3;padding:10px 13px 12px}
+.en-cards .en-number:nth-child(2){--tone:#007e6a}
+.en-cards .en-number:last-child{--tone:#6243aa}
+.en-cards .en-number strong{font-size:1.22rem;font-weight:735;font-variant-numeric:tabular-nums;color:var(--tone)}
+.en-cards .en-number span{color:#244763;font-size:.935rem;font-weight:620}
+.en-track{display:block;margin:5px 0 0;height:8px;background:#e2edf7;border-radius:7px;overflow:hidden}
+.en-track i{display:block;height:100%;border-radius:7px;background:var(--tone)}
+.en-settings{min-width:0}
+.en-masses button{flex:auto;white-space:nowrap;min-height:40px;padding:6px 3px}
+.en-line,.en-ends,.en-amplitude{justify-content:space-between;line-height:1.35}
+.en-line{font-weight:635;margin-bottom:5px}
+.en-line output{color:#0e58bc;text-align:right;white-space:nowrap;font-weight:710;font-variant-numeric:tabular-nums}
+.en-ends{font-size:.85rem;color:var(--sub)}
+.en-row+.en-row{border-top:1px solid var(--line);margin-top:11px;padding-top:11px}
+.en-masses{margin-top:9px}
+.en-amplitude{color:#364f6c;font-size:.93rem;font-weight:595;margin-top:10px}
+.en-amplitude button{padding:4px 9px;font-size:.88rem;min-height:32px}
+.en-double{margin-top:17px;flex-wrap:wrap}
+.en-double button{flex:1 1 134px;padding:7px 6px;color:#1059b5;background:#f2f8ff}
+.en-lab .knobs .actions{margin-top:15px}
+.en-laws{flex-wrap:wrap;gap:4px 24px;line-height:1.5;margin:0 0 9px}
+.en-laws b{color:#115499}.en-laws b:nth-child(2){color:#00614f}.en-laws b:nth-child(3){color:#553698}
+.en-footnote{margin-top:9px;padding-top:9px;border-top:1px solid #c5e9de}
+.en-probe .instruments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.en-probe .instruments>div{padding:6px 3px}
+dialog.zoom.en-dialog{width:min(97%,1350px);max-height:97dvh;background:#f5faff;padding:20px}
+.en-dialog h2{font-size:1.18rem;margin:0 38px 16px 0}
+.en-dialog .en-big-layout{grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr)}
+.en-dialog .en-settings{background:#fff;border-radius:15px;padding:18px 16px;border:1px solid #dcebf7}
+.en-dialog .en-scene{max-width:min(100%,108vh)}
+@media(max-width:950px){
+ .en-lab .expGrid,.en-dialog .en-big-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ .en-lab .en-scene,.en-dialog .en-scene{max-width:720px}
+}
+@media(max-width:600px){
+ .en-lab .stage,.en-probe .stage{padding:7px 4px;margin-inline:-10px}
+ .en-lab .expTitle>span{display:none}
+ .en-lab .stage .labZoom{top:7px;right:5px;width:33px;height:35px}
+ .en-lab .en-play{margin-right:39px}
+ .en-play{gap:5px;margin-bottom:7px}
+ .en-play button,.en-play .en-run{font-size:.82rem;min-width:0;min-height:35px;padding:5px 7px;gap:5px}
+ .en-play .en-run{flex:1;max-width:110px}
+ .en-time{padding:4px 4px 0;gap:8px}
+ .en-time span{font-size:.86rem;min-width:70px}
+ .en-lab .instruments.en-cards,.en-dialog .instruments.en-cards{gap:4px;margin-top:6px}
+ .en-cards .en-number{padding:8px 3px;line-height:1.32}
+ .en-cards .en-number span{font-size:.81rem}
+ .en-cards .en-number strong{font-size:1.02rem}
+ .en-track{margin:3px 4px 0;height:6px}
+ .en-settings input{height:34px}
+ .en-masses{gap:5px}.en-masses button{min-height:44px}
+ .en-dialog h2{font-size:1.07rem;padding:0 10px}
+ dialog.zoom.en-dialog{padding:18px 5px}
+ .en-dialog .en-settings{padding:10px}
+ .en-laws{display:grid}
+ .en-probe .instruments strong{font-size:.99rem}
+}
+@container (max-width:500px){
+ .en-scene svg text{font-size:27px}
+ .en-hit{min-height:33px;min-width:33px}
+}
+.en-strip,.en-strip:hover,.en-strip.en-moving{cursor:ew-resize;border-radius:15px;outline:none;background:transparent}
+.en-velocity,.en-velocity:hover{border-radius:14px}
+.en-velocity:not(.en-moving):hover{outline:none;background:#0766dc0d}
