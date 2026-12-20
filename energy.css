@@ -97,3 +97,31 @@ dialog.zoom.en-dialog{width:min(97%,1350px);max-height:97dvh;background:#f5faff;
 .en-strip,.en-strip:hover,.en-strip.en-moving{cursor:ew-resize;border-radius:15px;outline:none;background:transparent}
 .en-velocity,.en-velocity:hover{border-radius:14px}
 .en-velocity:not(.en-moving):hover{outline:none;background:#0766dc0d}
+/* Grade 9, lesson 2. The mode bar is shared by the lesson and the expanded view. */
+.en-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:17px 0 12px;padding:4px;border:1px solid #dbe7f4;background:#f2f7fc;border-radius:14px}
+.en-modes button{min-height:42px;line-height:1.22;padding:8px;color:#355471;font-size:1rem;font-weight:650;border-radius:10px}
+.en-modes button[aria-pressed=true]{background:#155fc8;color:#fff;box-shadow:0 2px 5px #1453a624}
+.en-modes button[aria-pressed=false]:hover{background:#e1eeff;color:#114d99}
+.en-lab .en-modes+.task{margin:12px 0 18px}
+.en-dialog .en-modes{margin:0 0 15px}
+.en-moments{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px}
+.en-settings .en-moments button{background:#f1f7ff;border-color:#c6dcf4;color:#0b53a9;min-height:43px}
+.en-settings .en-moments .en-focus{color:#046850;border-color:#b0dece;background:#eafbf4}
+.en-moments[hidden],.en-double[hidden],.en-hit[hidden]{display:none}
+.en-settings .en-moments button:disabled{cursor:default;background:#f3f6f9;color:#62768c;border-color:#dce7f3}
+.en-fixed input,.en-fixed .en-ends{display:none}
+.en-fixed .en-line{border-radius:10px;background:#edf6fa;color:#264d66;padding:11px}
+.en-fixed .en-line output{color:#145b78}
+[data-motion="2"] .en-velocity,[data-motion="2"] .en-strip{cursor:ns-resize}
+.en-time span{min-width:96px}
+@media(max-width:950px){
+ .en-settings:has(>.en-moments:not([hidden])){display:flex;flex-direction:column}
+ .en-settings .en-moments{order:-1;margin:0 0 15px}
+}
+@media(max-width:600px){
+ .en-modes{gap:3px;margin:13px -6px 10px;padding:3px;border-radius:11px}
+ .en-modes button{padding:7px 3px;font-size:.86rem;min-height:44px;border-radius:8px}
+ .en-dialog .en-modes{margin:0 0 10px}
+ .en-time span{min-width:83px}
+ .en-settings .en-moments button{font-size:.89rem;padding:8px 4px}
+}

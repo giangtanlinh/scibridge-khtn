@@ -4,10 +4,19 @@
 'use strict';
 const BALL='9-2',PEND='9-3',G=10,D=Math.PI/180,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const mass=['Khối lượng','Mass'],height=['Độ cao','Height'],speed=['Tốc độ','Speed'],angle=['Góc lệch','Angle'];
+const HORIZONTAL=0,FALL=1,UP=2;
+const motionNames=[['Ném ngang','Horizontal throw'],['Rơi tự do','Free fall'],['Ném lên cao','Upward throw']];
+const flightNotes=[
+ ['Kéo bóng lên xuống để thay đổi độ cao. Kéo đầu mũi tên xanh để chỉnh tốc độ. Bấm vào bóng để đổi khối lượng.',
+  'Drag the ball up or down to change its height. Drag the blue arrowhead to set its speed. Click the ball to change its mass.'],
+ ['Kéo bóng lên cao rồi bấm Chạy để thả từ trạng thái nghỉ. Chọn Nửa độ cao để so sánh động năng và thế năng.',
+  'Drag the ball up and press Play to release it from rest. Choose Half height to compare kinetic and potential energy.'],
+ ['Kéo bóng để chọn độ cao ban đầu. Kéo đầu mũi tên xanh lên xuống để chỉnh tốc độ ném. Bấm Chạy để xem bóng lên cao rồi rơi xuống.',
+  'Drag the ball to set its starting height. Drag the blue arrowhead vertically to set the launch speed. Press Play to see the ball rise and fall.']
+];
 const series=[
  {id:BALL,title:['So sánh hai dạng năng lượng','Comparing kinetic and potential energy'],
-  task:['Kéo bóng lên xuống để thay đổi độ cao. Kéo đầu mũi tên xanh để chỉnh tốc độ. Bấm vào bóng để đổi khối lượng.',
-  'Drag the ball up or down to change its height. Drag the blue arrowhead to set its speed. Click the ball to change its mass.'],
+  task:flightNotes[0],
   controls:[[mass,1,4,1,2,'kg'],[height,0,5,.1,2,'m'],[speed,0,10,.2,5,'m/s']]},
  {id:PEND,title:['Cơ năng của con lắc','Pendulum energy'],
   task:['Kéo quả nặng theo cung tròn hoặc kéo nút xanh lá để đổi độ cao. Kéo nút xanh dương để chỉnh chiều dài dây. Bấm vào quả nặng để đổi khối lượng.',
@@ -26,12 +35,32 @@ function read(s){
  const w=Math.round((s.w+1e-10)*100),p=Math.round((s.p+1e-10)*100);
  return [(w-p)/100,p/100,w/100]
 }
-function flight([m,h0,u],f=0){
- const end=h0?Math.sqrt(2*h0/G):u?1:0,t=clamp(f,0,1)*end;
- const h=h0&&f<1?Math.max(0,h0-.5*G*t*t):0;
- const w=m*(G*h0+u*u*.5),p=m*G*h,k=Math.max(0,w-p);
- return {m,h0,u,h,v:Math.sqrt(2*k/m),x:u*t,t,end,w,p,k}
+// Positive y is upward. The last frame is the instant before contact.
+// Saved trials keep the initial conditions, motion type and observation time.
+function flight([m,h0,u,mode=HORIZONTAL,observedAt],f=0){
+ if(mode===FALL)u=0;
+ const ux=mode===HORIZONTAL?u:0,uy=mode===UP?u:0;
+ const slide=h0===0&&ux>0;
+ const apex=uy/G,highest=h0+uy*uy/(2*G);
+ const end=slide?1:(uy+Math.sqrt(uy*uy+2*G*h0))/G;
+ let t=clamp(observedAt??(f*end),0,end);
+ if(Math.abs(t-apex)<1e-10)t=apex;
+ const landed=t===end&&end>0&&!slide,atTop=apex>0&&t===apex;
+ const vy=slide||atTop?0:uy-G*t;
+ const h=landed?0:slide||!t?h0:Math.max(0,highest-G*(t-apex)**2/2);
+ const w=m*(G*h0+u*u*.5),p=atTop?w:Math.min(w,m*G*h),k=w-p;
+ return {m,h0,u,h,v:Math.hypot(ux,vy),vy,x:ux*t,t,end,w,p,k,mode,apex,highest,atTop,landed}
 }
+function phaseName(s){
+ if(s.landed)return T('Sắp chạm đất','Just before landing');
+ if(s.atTop)return T('Ở đỉnh quỹ đạo','At the top');
+ if(!s.end)return T('Nâng bóng lên','Raise the ball');
+ if(!s.t)return s.mode===FALL?T('Lúc thả','At release'):T('Lúc ném','At launch');
+ if(s.vy>0)return T('Đang đi lên','Going up');
+ if(s.vy<0)return T('Đang rơi','Falling');
+ return T('Chuyển động ngang','Moving horizontally')
+}
+const scaleY=mode=>mode===UP?S/2:S;
 function pendulum([a,m,len=1,z=0,A=60]){
  A=Math.max(Math.abs(a),A);
  const rise=len*(1-Math.cos(a*D)),h=rise+z,hMax=z+len*(1-Math.cos(A*D));
@@ -87,7 +116,7 @@ function bob(x,y,m,id,r){
  path(`M${x-r*.68} ${y-r*.38}q${r*.24} -${r*.43} ${r*.74} -${r*.4}`,'#fff9c9',5)+
  textAt(x,y+8,m+' kg','#442d0c',23,745)
 }
-function background(id,isPend){
+function background(id,isPend,mode=HORIZONTAL){
  if(isPend)return defs(id)+box(0,0,800,460,14,'#f0f8ff')+box(0,0,800,460,14,'url(#'+id+'grid)');
  const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity=".78"><path d="M0 0a15 15 0 0 1 18-17 24 24 0 0 1 46-2 16 16 0 0 1 19 19Z" fill="white"/></g>`;
  const pine=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${path('M0 0V-33','#548376',4)}${path('M0-74l-17 33h7l-16 27h52L10-41h7Z',c,1,'',c)}</g>`;
@@ -103,10 +132,54 @@ function background(id,isPend){
  seq(19,i=>path(`M${10+i*44} ${431+(i%3)*5}l-3 -5m3 5l4 -7`,'#52a574',2))+
  seq(6,i=>{const y=BASE-S*i;return path(`M73 ${y}H678`,'#6296b765',1.6,'5 9')})+
  box(15,63,52,334,19,'#ffffffcd','#b7d6e7',1.6)+textAt(40,44,'m',teal,24)+
- seq(11,i=>{const y=BASE-i*S/2;return path(`M${i%2?59:53} ${y}H67`,teal,2.3)+(i%2?'':textAt(35,y+8,i/2,ink,22,560))})
+ seq(11,i=>{const y=BASE-i*S/2;return path(`M${i%2?59:53} ${y}H67`,teal,2.3)+(i%2?'':textAt(35,y+8,mode===UP?i:i/2,ink,22,560))})
 }
 const X=202,BASE=371,S=54,tipX=v=>X+79+v*42;
+const VECTOR_X=613,VECTOR_Y=249,VECTOR_STEP=9.5;
+function verticalScene(s,id,live){
+ const up=s.mode===UP,x=322,scale=scaleY(s.mode),y=BASE-scale*s.h;
+ const first=BASE-scale*s.h0,peak=BASE-scale*s.highest;
+ const c=s.atTop?'#94560a':s.vy>0?blue:teal;
+ const tx=VECTOR_X,ty=VECTOR_Y-s.vy*VECTOR_STEP;
+ let svg=`<ellipse cx="${x}" cy="411" rx="${45-2.6*s.h}" ry="7" fill="#124839" opacity="${.32-.022*s.h}"/>`;
+ // The path is vertical. Only the velocity vector changes direction.
+ svg+=path(`M${x} ${peak}V${BASE}`,'#487397',3,'6 8');
+ if(up){
+  svg+=path(`M197 ${peak}H454`,'#94631b',2.6,'7 7')+circle(x,peak,5,'#976322');
+ }
+ if(s.t>0&&Math.abs(y-first)>42)svg+=circle(x,first,35,'#ffffffa0','#a4753b',2.2);
+ if(s.t>0){
+  const from=up&&s.t>s.apex?peak:first;
+  svg+=path(`M${x} ${from}V${y}`,blue,4,'4 9')
+ }
+ svg+=path(`M122 ${y}H${x}`,teal,2.4,'5 7')+dim(122,y,BASE)+
+  tag(121,y,120,unit(s.h,'m'),teal,24)+tag(305,32,302,phaseName(s),c,24);
+ svg+=tag(625,32,285,(up?'hₘₐₓ = ':'h₀ = ')+unit(up?s.highest:s.h0,'m',3),ink,23);
+ svg+=bob(x,y,s.m,id,38);
+ if(live&&!s.t){
+  for(const d of [-1,1])if(d<0?s.h0<5&&y>118:s.h0>0)
+   svg+=path(`M${x-10} ${y+49*d}l10 ${8*d} 10 ${-8*d}`,teal,4.5)
+ }
+ // Keep the entire vector visible even at maximum speed near the ground.
+ svg+=box(488,80,250,345,22,'#ffffffed','#b0d0e6',2)+
+  textAt(tx,119,unit(s.v,'m/s'),blue,28)+
+  path(`M${tx} 148V390`,'#b6cfe3',4,'5 8')+
+  path(`M522 ${VECTOR_Y}H703`,'#90aecb',2.3,'6 6')+
+  textAt(530,VECTOR_Y-10,'0','#42627f',21);
+ for(let i=-2;i<=2;i++)if(i!==0)svg+=path(`M${tx-8} ${VECTOR_Y-5*i*VECTOR_STEP}h16`,'#799fc4',2);
+ const d=Math.sign(s.vy),editing=up&&!s.t&&live;
+ if(editing){
+  if(s.vy>0)svg+=path(`M${tx} ${VECTOR_Y}V${ty}`,blue,7);
+  svg+=circle(tx,ty,21,blue,'white',3)+path(`M${tx-9} ${ty+4}l9 -10 9 10`,'#fff',4.5)
+ }else if(Math.abs(s.vy)>.001){
+  const len=Math.min(17,Math.abs(ty-VECTOR_Y)*.7);
+  svg+=path(`M${tx} ${VECTOR_Y}V${ty+d*len*.62}`,blue,6)+
+    path(`M${tx} ${ty}l-${len*.62} ${d*len}h${len*1.24}Z`,blue,1,'',blue)+circle(tx,VECTOR_Y,5,blue)
+ }else svg+=circle(tx,VECTOR_Y,8,'white',blue,4);
+ return {svg,targets:{ball:[x,y,100,98],ruler:[67,231,134,350],strip:[tx,199,100,125],velocity:[tx,ty,80,76]}}
+}
 function ballScene(s,id,live=true){
+ if(s.mode!==HORIZONTAL)return verticalScene(s,id,live);
  const x=X+s.x*S,y=BASE-s.h*S,active=s.t>0,tx=tipX(s.u);
  let svg=`<ellipse cx="${x}" cy="410" rx="${46-4*s.h}" ry="7" fill="#235846" opacity="${.29-.036*s.h}"/>`;
  if(active){
@@ -183,6 +256,14 @@ function explain(isPend,s){
   'Độ cao h được đo từ mốc 0 J đến tâm quả nặng. Khi vật đi xuống, thế năng giảm bao nhiêu thì động năng tăng bấy nhiêu. Ở hai biên, vật dừng tức thời. Bỏ qua lực cản và ma sát, cơ năng không đổi trong mỗi lần dao động.',
   'Height h is measured from the zero level to the centre of the bob. As the bob descends, the loss in potential energy equals the gain in kinetic energy. It stops momentarily at each end. With no drag or friction, mechanical energy stays constant throughout the swing.'
  ];
+ if(s.mode===FALL)return [
+  'Bóng bắt đầu rơi với tốc độ bằng 0. Càng xuống thấp, thế năng càng giảm và động năng càng tăng. Khi bóng còn ở nửa độ cao ban đầu, động năng bằng thế năng.',
+  'The ball is released from rest. As it falls, potential energy decreases and kinetic energy increases. At half its initial height, the two energies are equal.'
+ ];
+ if(s.mode===UP)return [
+  'Khi bóng đi lên, động năng chuyển thành thế năng. Ở điểm cao nhất, vận tốc tức thời bằng 0 nhưng trọng lực vẫn kéo bóng xuống. Khi bóng rơi trở lại, thế năng giảm và động năng tăng.',
+  'As the ball rises, kinetic energy changes into potential energy. Its velocity is zero at the top, but gravity still acts downwards. On the way down, potential energy decreases and kinetic energy increases.'
+ ];
  return [
   'Giữ nguyên khối lượng, tăng tốc độ lên hai lần thì động năng tăng bốn lần. Tăng độ cao lên hai lần thì thế năng tăng hai lần. Khi bóng hạ thấp, phần thế năng giảm đi chuyển thành động năng. Mô hình bỏ qua lực cản của không khí.',
   'At fixed mass, doubling the speed quadruples kinetic energy. Doubling the height doubles potential energy. During flight, lost potential energy becomes kinetic energy. The model neglects air resistance.'
@@ -191,9 +272,13 @@ function explain(isPend,s){
 function result(pend,vs){
  const s=pend?pendulum(vs):flight(vs),id='enStatic'+(++instance);
  const draw=pend?pendScene(s,id,false):ballScene(s,id,false);
- const svg=`<g transform="translate(34 2) scale(.665)">${background(id,pend)}${draw.svg}</g>`;
+ const svg=`<g transform="translate(34 2) scale(.665)">${background(id,pend,s.mode)}${draw.svg}</g>`;
  const readings=read(s).map((value,i)=>[energyLabels[i],unit(value,'J')]);
  if(pend)readings.push([height,unit(s.h,'m',3)],[speed,unit(s.v,'m/s')]);
+ // Old three-field rows store instantaneous values. Keep the setting labels
+ // neutral and mark the observation explicitly in trials recorded with time.
+ else if(vs.length>3)readings.push([['Độ cao lúc đo','Height at time t'],unit(s.h,'m',3)],
+  [['Tốc độ lúc đo','Speed at time t'],unit(s.v,'m/s')],[['Trạng thái','Motion'],phaseName(s)]);
  return {svg,explain:explain(pend,s),read:readings}
 }
 const actionButton=(key,label,cls='')=>`<button type="button" data-en-action="${key}" class="${cls}">${label}</button>`;
@@ -212,10 +297,30 @@ function layout(root,store,spec,probe){
   }
  }else grid.classList.add('en-probe');
  let vs=[...store.values], running=false, frame=0,last=0,phase=null,f=pend?0:(store.fraction??0),slow=store.slow??!pend,zoom=null,main=null;
- const state=()=>pend?pendulum(vs):flight(vs,f);
+ let mode=pend||probe?HORIZONTAL:(store.motion??HORIZONTAL);
+ const state=()=>pend?pendulum(vs):flight([...vs,mode],f);
+ const speedSet=v=>mode===UP?clamp(v,.2,10):v;
+ function setMotion(next){
+  if(mode===next)return;
+  stop();mode=next;f=0;
+  if(mode===FALL&&!vs[1])vs[1]=2;
+  if(mode===UP&&!vs[2])vs[2]=5;
+  paint()
+ }
+ function switcher(before){
+  const nodes=document.createElement('div');
+  nodes.className='en-modes';nodes.setAttribute('role','group');
+  nodes.setAttribute('aria-label',T('Dạng chuyển động','Motion type'));
+  nodes.innerHTML=motionNames.map((label,i)=>actionButton('mode'+i,L(label))).join('');
+  before.before(nodes);events(nodes);
+  return $$('button',nodes)
+ }
  const side=()=>vs[0]<0?-1:1;
- const previewSamples=()=>!pend&&f>0?[vs[0],state().h,state().v]:[...vs];
- const getVal=i=>i==='h'?state().h:vs[i];
+ const previewSamples=()=>{
+  if(pend)return [...vs];
+  const s=state();return [s.m,s.h0,s.u,s.mode,s.t]
+ };
+ const getVal=i=>i==='h'?state().h:mode===FALL&&i===2?0:vs[i];
  const range=i=>i==='h'?[height,vs[3],vs[3]+vs[2]/2,.001,0,'m']:cs[i];
  const display=(i,v)=>unit(v,range(i)[5],i==='h'?3:pend&&i===0?1:2);
  function rangeRow(i,n){
@@ -231,7 +336,8 @@ function layout(root,store,spec,probe){
   return `<div class="en-row"><div class="en-line">${L(mass)}</div><div role="group" aria-label="${L(mass)}" class="en-masses">${massButtons}</div></div>`+
    (pend?rangeRow(2,L(cs[2][0])+' L')+rangeRow(0,L(angle)+' α')+rangeRow('h',T('Độ cao so với mốc','Height above reference')+' h')+
    rangeRow(3,L(cs[3][0])):rangeRow(1,T('Độ cao ban đầu','Initial height')+' h₀')+rangeRow(2,T('Tốc độ ban đầu','Initial speed')+' v₀')+
-   `<div class="en-double">${actionButton('twiceV',T('Gấp đôi tốc độ','Double speed'))}${actionButton('twiceH',T('Gấp đôi độ cao','Double height'))}</div>`)
+   `<div class="en-double">${actionButton('twiceV',T('Gấp đôi tốc độ','Double speed'))}${actionButton('twiceH',T('Gấp đôi độ cao','Double height'))}</div>
+   <div class="en-moments" hidden>${actionButton('moment','','en-focus')}${actionButton('land',T('Chạm đất','Landing'))}</div>`)
  }
  function cardMarkup(){
   return names.map((n,i)=>`<div class="en-number"><span>${L(n)}</span><strong></strong><div class="en-track"><i></i></div></div>`).join('')
@@ -246,6 +352,10 @@ function layout(root,store,spec,probe){
    'Chọn h = 0 khi bóng chạm đất và g ≈ 10 N/kg. Với h₀ > 0, mô phỏng dừng ngay trước khi bóng chạm đất. Nếu bắt đầu ở h = 0, bóng trượt ngang không ma sát trong 1 s.',
    'We take h = 0 at ground contact and g ≈ 10 N/kg. Above ground, the animation ends just before impact. At zero initial height, the ball slides without friction for 1 s.'
   ];
+  if(!pend&&mode!==HORIZONTAL){
+   note[0]='Mốc thế năng ở mặt đất. Lấy g ≈ 10 N/kg và bỏ qua lực cản không khí. Mô phỏng dừng ngay trước khi bóng chạm đất.';
+   note[1]='The ground is the zero of potential energy. We use g ≈ 10 N/kg and neglect air resistance. The simulation stops just before impact.'
+  }
   note[0]+=' Các thanh màu biểu diễn tỉ lệ so với cơ năng.';
   note[1]+=' The bars show each energy as a fraction of the total.';
   return formulas+dual(explain(pend,s))+'<div class="en-footnote">'+dual(note)+'</div>'
@@ -285,7 +395,7 @@ function layout(root,store,spec,probe){
   const v=clamp(+(Math.round(n/step)*step).toFixed(6),min,max);
   if(i==='h'){
    vs[0]=angleForHeight(vs[2],vs[3],v,side());phase=null
-  }else vs[i]=v;
+  }else vs[i]=i===2?speedSet(v):v;
   if(pend){
    if(i===0||i==='h'||i===4){
     phase=null;
@@ -300,7 +410,12 @@ function layout(root,store,spec,probe){
   paint()
  }
  function action(key){
-  if(key==='run')play();
+  if(key.startsWith('mode'))setMotion(+key.slice(4));
+  else if(key==='moment'||key==='land'){
+   const s=state();if(!s.end)return;
+   stop();f=key==='land'?1:mode===UP?s.apex/s.end:Math.SQRT1_2;paint()
+  }
+  else if(key==='run')play();
   else if(key==='back'){stop();f=0;paint()}
   else if(key==='slow'){slow=!slow;paint()}
   else if(key==='drop'){
@@ -318,7 +433,14 @@ function layout(root,store,spec,probe){
   });
   container.addEventListener('input',e=>{
    const i=e.target.dataset.enRange;
-   if(i==='time'){stop();f=+e.target.value;paint()}
+   if(i==='time'){
+    stop();f=+e.target.value;
+    if(mode===UP){
+     const s=state(),apex=s.apex/s.end;
+     if(f>0&&Math.abs(f-apex)<.007)f=apex
+    }
+    paint()
+   }
    else if(i!==undefined)change(i==='h'?'h':+i,+e.target.value)
   })
  }
@@ -350,10 +472,10 @@ function layout(root,store,spec,probe){
    if(!held.moved&&Math.hypot(held.clientX-e.clientX,held.clientY-e.clientY)<3)return;
    held.moved=true;
    switch(kind){
-    case 'ruler':change(1,(BASE-p.y)/S);break;
-    case 'ball':change(1,base-dy/S);break;
-    case 'strip':change(2,(p.x-tipX(0))/42);break;
-    case 'velocity':change(2,base+dx/42);break;
+    case 'ruler':change(1,(BASE-p.y)/scaleY(mode));break;
+    case 'ball':change(1,base-dy/scaleY(mode));break;
+    case 'strip':change(2,mode===UP?(VECTOR_Y-p.y)/VECTOR_STEP:(p.x-tipX(0))/42);break;
+    case 'velocity':change(2,base+(mode===UP?-dy/VECTOR_STEP:dx/42));break;
     case 'bob':{
      const [x,y]=curve(CX,CY,radius(s.len),s.a);
      const a=Math.atan2(x+dx-CX,Math.max(.1,y+dy-CY))/D;
@@ -371,8 +493,8 @@ function layout(root,store,spec,probe){
    if(!e.isPrimary||e.button!==0||held)return;
    stop();held={id:e.pointerId,start:coord(e),clientX:e.clientX,clientY:e.clientY,base:kind==='ball'?state().h:getVal(i),s:state(),moved:false};
    spot.setPointerCapture(e.pointerId);spot.classList.add('en-moving');
-   if(kind==='ruler')change(1,(BASE-held.start.y)/S);
-   else if(kind==='strip')change(2,(held.start.x-tipX(0))/42);
+   if(kind==='ruler')change(1,(BASE-held.start.y)/scaleY(mode));
+   else if(kind==='strip')change(2,mode===UP?(VECTOR_Y-held.start.y)/VECTOR_STEP:(held.start.x-tipX(0))/42);
    else paint()
   });
   spot.addEventListener('pointermove',pointer);
@@ -396,7 +518,11 @@ function layout(root,store,spec,probe){
   });
   return (t,s)=>{
    const [x,y,w,h]=t;
-   spot.hidden=(kind==='velocity'||kind==='strip')&&s.t>0;
+   spot.hidden=(kind==='velocity'||kind==='strip')&&(s.t>0||mode===FALL);
+   if(kind==='velocity'){
+    spot.setAttribute('aria-orientation',mode===UP?'vertical':'horizontal');
+    spot.setAttribute('aria-valuemin',mode===UP?.2:0)
+   }
    spot.style.left=x/8+'%';spot.style.top=y/4.6+'%';
    spot.style.width=w/8+'%';spot.style.height=h/4.6+'%';
    if(i==='h'){
@@ -414,9 +540,10 @@ function layout(root,store,spec,probe){
    ${actionButton('slow',T('Chậm','Slow'),'en-slow')}
    </div>`;
   const timeline=pend||probe?'':`<div class="en-time"><input type="range" min="0" max="1" step=".001" value="0" data-en-range="time" aria-label="${T('Thời điểm quan sát','Playback position')}"><span></span></div>`;
+  const modes=pend||probe?[]:switcher(container===root?$('.task',panel):container.closest('.en-big-layout'));
   container.innerHTML=`${playbar}
    <div class="en-scene">
-    <svg role="img" aria-label="${L(spec.title)}" viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg">${background(id,pend)}<g class="en-drawing"></g></svg>
+    <svg role="img" aria-label="${L(spec.title)}" viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg"><g class="en-sky">${background(id,pend,mode)}</g><g class="en-drawing"></g></svg>
     <div class="en-hits"></div>
    </div>${timeline}`;
   if(controls){controls.innerHTML=panelMarkup();events(controls)}
@@ -445,7 +572,30 @@ function layout(root,store,spec,probe){
     controls.append(peakBox);peak=peakBox;
    }
   }
+  let currentMode=null;
+  const sky=$('.en-sky',svg);
+  const moments=controls&&$('.en-moments',controls);
+  const moment=controls&&$('[data-en-action="moment"]',controls);
+  const land=controls&&$('[data-en-action="land"]',controls);
+  function updateMode(){
+   if(currentMode!==null)sky.innerHTML=background(id,false,mode);
+   currentMode=mode;
+   if(probe)return;
+   container.dataset.motion=String(mode);
+   modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+   if(container===root)$('.task',panel).innerHTML=dual(flightNotes[mode]);
+   svg.setAttribute('aria-label',L(motionNames[mode]));
+   $('.en-double',controls).hidden=mode!==HORIZONTAL;
+   moments.hidden=mode===HORIZONTAL;
+   moment.textContent=mode===UP?T('Đỉnh quỹ đạo','Highest point'):T('Nửa độ cao','Half height');
+   const speedField=$('[data-en-range="2"]',controls);
+   speedField.disabled=mode===FALL;
+   speedField.min=mode===UP?.2:0;
+   $('[data-en-min="2"]',controls).textContent=display(2,+speedField.min);
+   speedField.closest('.en-row').classList.toggle('en-fixed',mode===FALL)
+  }
   function paintOne(s){
+   if(!pend&&mode!==currentMode)updateMode();
    const data=pend?pendScene(s,id):ballScene(s,id);
    drawing.innerHTML=data.svg;
    for(const [kind,paintHit] of grabs)paintHit(data.targets[kind],s);
@@ -468,8 +618,13 @@ function layout(root,store,spec,probe){
      $('button',peak).disabled=s.A>=59.9999
     }else{
      backBtn.disabled=!f&&!running;
+     moment.disabled=land.disabled=!s.end;
+     if(mode!==HORIZONTAL){
+      const momentTime=mode===UP?s.apex:s.end*Math.SQRT1_2;
+      moment.title='t = '+unit(momentTime,'s',3);land.title='t = '+unit(s.end,'s',3)
+     }
      track.value=f;track.disabled=!s.end;
-     clock.textContent='t = '+unit(s.t,'s');
+     clock.textContent='t = '+unit(s.t,'s',3);
      track.setAttribute('aria-valuetext',unit(s.t,'s'));
      for(const [j,d] of doubles.entries()){
       const i=2-j;
@@ -495,12 +650,14 @@ function layout(root,store,spec,probe){
  }
  function paint(){
   const s=state();
-  if(!probe){store.values=[...vs];store.fraction=f;store.slow=slow}
+  if(!probe){store.values=[...vs];store.fraction=f;store.slow=slow;if(!pend)store.motion=mode}
   if(!zoom||!running)main.paint(s);
   if(zoom)zoom.paint(s);
   if(!probe){
    const why=$('#labWhy',panel);
-   if(!why.firstElementChild){why.setAttribute('aria-live','off');why.innerHTML=info(s)}
+   if(!why.firstElementChild||why.dataset.motion!==String(mode)){
+    why.dataset.motion=String(mode);why.setAttribute('aria-live','off');why.innerHTML=info(s)
+   }
    if(!running||!zoom){
     const vsJ=read(s),updates=$$('.en-laws b span',why);
     updates.forEach((el,i)=>el.textContent=unit(vsJ[i],'J'))
@@ -546,6 +703,10 @@ for(const spec of series){
    if(a==='labBig'){$('#lab').energy.expand();return true}
    if(a==='labReset'){$('#lab').energy.stop();delete labState(id).fraction;delete labState(id).slow}
    return false
+  },
+  extraControl(i){
+   if(!pend&&i===3)return [['Dạng chuyển động','Motion type'],motionNames,0];
+   if(!pend&&i===4)return [['Thời điểm','Time'],0,3,.001,0,'s']
   },
   sample:s=>$('#lab')?.energy?.sample()??s.values
  }
