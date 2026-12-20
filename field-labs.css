@@ -151,3 +151,48 @@ dialog.direct-lab .actions,dialog.direct-lab .labZoom{display:none}
  .dm-lab .dm-head button[data-measure=go],.dm-lab .dm-head button[data-measure=stop]{width:100%;min-height:42px}
  .dm-lab .dm-head strong:has([data-phase]){width:100%}
 }
+/* Time lab: show the two quantities before asking for an estimate. */
+.dm-timing .knobs .actions[hidden]{display:none}
+.dm-timing .instruments>.tm-settings,.dm-timing .instruments>.tm-preview{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.dm-timing .instruments>.tm-preview{padding:1px 2px;background:transparent;box-shadow:none;color:#194670}
+.dm-timing .tm-preview [data-measure]{min-height:36px;padding:6px 14px;color:#115db3}
+.tm-settings label,.tm-period>div{min-width:0;display:flex;align-items:center;gap:8px;justify-content:center;font-size:.92rem;font-weight:640;color:#2b4966}
+.tm-settings label{flex:1 1 auto}
+.tm-settings label select{font-size:1rem;color:#0756ad;font-weight:730;background:#f3f9ff;min-height:40px}
+.tm-period{display:grid;grid-template-columns:1fr 1.75fr;align-items:center;width:100%;gap:12px}
+.tm-period>div{flex-direction:column;gap:1px}
+.tm-period b,.tm-period output{color:#115aac;font-weight:750;font-size:1.1rem}
+.tm-period label{display:grid;grid-template-columns:1fr auto;text-align:left;gap:3px;justify-content:space-between}
+.tm-period label input{grid-column:1/-1}
+.tm-help,.tm-result{padding:14px;border-radius:12px;background:#e9f8f5;color:#125f59;line-height:1.45}
+.tm-help{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tm-help b,.tm-result strong{display:block;font-size:1.12rem;color:#005d53;margin-top:3px;font-variant-numeric:tabular-nums}
+.tm-help span,.tm-result span{font-size:.89rem}
+.tm-help button[data-measure]{color:#006b60;white-space:nowrap;border-color:#acd8cd}
+.dm-timing .dm-entry input[type=text]{width:7.4em}
+.tm-result strong{font-size:1.55rem}
+.dm-timing .dm-head [data-phase]:not(:empty)::before{content:" · "}
+.dm-timing .dm-steps{padding-right:48px}
+.dm-timing .tm-paths [data-measure]{min-height:46px}
+@media(min-width:971px) and (max-width:1170px), (max-width:640px){
+ .dm-timing .tm-settings label{flex-direction:column;gap:4px;flex:1}
+ .tm-settings label select{width:100%;font-size:.96rem;padding:7px}
+ .tm-settings label,.tm-period>div{font-size:.85rem}
+ .tm-period label{display:grid}
+}
+@media(max-width:560px){
+ .dm-timing .instruments>.tm-settings{gap:5px;padding:7px}
+ .tm-settings label{font-size:.77rem}
+ .tm-help,.tm-result{padding:10px}
+ .tm-help b{font-size:1.02rem}
+ .tm-help span{font-size:.82rem}
+ .dm-timing .dm-entry input[type=text]{max-width:32vw}
+ .dm-timing .tm-paths [data-measure]{min-width:110px;padding:9px 6px;font-size:.86rem}
+ .dm-timing .tm-period{gap:4px}
+ .dm-timing .dm-events button[data-measure]{font-size:.8rem}
+}
+.dm-timing .tm-settings label select{
+ appearance:none;display:block;padding:8px 32px 8px 11px;border-color:#a9c9e9;color:#125197;
+ background:#f2f8ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23165fb3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E") right 9px center/15px 15px no-repeat
+}
+.dm-timing .tm-settings label select:hover{border-color:#3180d8}

@@ -300,19 +300,31 @@ function desk(root,store,weigh){
 }
 // Clock times are counted in seconds. Each instrument quantises its own display.
 const watches=[['Đồng hồ kim','Seconds hand',1,60,60],['Bấm giây cơ','Mechanical',.2,30,60],['Bấm giây điện tử','Digital',.01,0,60]];
-const events=[['Con lắc','Pendulum',1.5],['Ô tô','Car',4.8],['Bóng lăn','Rolling ball',3.6],['Thuyền buồm','Sailboat',6.2],['Chạy bộ','Runner',5.5],['Lò xo','Spring',1.2]];
+const events=[['Con lắc','Pendulum',1.5],['Ô tô','Car',null,[25,50,75,100],[5,10,15,20]],['Bóng lăn','Rolling ball',null,[4,8,12,16],[1,2,3,4]],['Thuyền buồm','Sailboat',null,[15,30,45,60],[3,5,6,10]],['Chạy bộ','Runner',null,[10,20,30,40],[2,4,5,8]],['Lò xo','Spring',1.2]];
 const timeSteps=[['Ước lượng','Estimate'],['Chọn đồng hồ','Choose a timer'],['Đưa về 0','Reset to zero'],['Bấm giờ','Start and stop'],['Đọc và ghi','Read and record']];
 const cyclic=i=>i===0||i===5;
-const freshTime=()=>({obj:0,count:1,kind:1,estimate:'',resolution:'',stage:0,elapsed:0,running:false,auto:false,done:false,answer:'',trials:[]});
+// Each moving object has its own distance and speed choices, in metres and m/s.
+function freshTime(obj=4){
+ const [, , ,distances,speeds]=events[obj];
+ return {obj,count:1,metres:distances?.[1]??0,speed:speeds?.[1]??0,kind:2,estimate:'',stage:0,elapsed:0,running:false,auto:true,quick:false,done:false,answer:'',trials:[],compare:null,help:false}
+}
 const seconds=t=>val(t,'s');
-const duration=s=>events[s.obj][2]*s.count;
+const duration=s=>{
+ const e=events[s.obj];
+ return cyclic(s.obj)?e[2]*s.count:(s.metres??e[3][1])/(s.speed??e[4][1])
+};
+const metres=d=>val(d,'m'),rate=v=>val(v,'m/s');
+const formula=s=>cyclic(s.obj)?s.count+' × '+seconds(events[s.obj][2]):metres(s.metres)+' ÷ ('+rate(s.speed)+')';
+const motionLabel=s=>cyclic(s.obj)?s.count+' '+T('dao động','cycles')+' · T = '+seconds(events[s.obj][2]):'AB = '+metres(s.metres)+' · v = '+rate(s.speed);
+const estimate=s=>parse(s.estimate)>0?parse(s.estimate):0;
 const displayed=(t,k)=>{
  const d=watches[k][2];
  return +(Math.round(t/d+1e-10)*d).toFixed(2)
 };
 const precise=(n,k)=>n.toFixed([0,1,2][k]).replace('.',T(',','.'));
-function eventArt(obj,t,n){
- const period=events[obj][2],p=Math.min(n,t/period),x=78+347*p;
+function eventArt(obj,t,n,settings){
+ const config=settings||{obj,count:n};
+ const p=Math.min(1,t/duration(config))*(cyclic(obj)?n:1),x=78+347*p;
  const wave=Math.cos(2*Math.PI*p);
  let out=rect(4,6,491,403,28,'#e1f4ff','#c6e1f5');
  if(cyclic(obj)){
@@ -331,13 +343,19 @@ function eventArt(obj,t,n){
   out+=rect(5,280,489,128,26,obj===3?'#52b9df':obj===4?'#d28b5d':'#617d92');
   out+=`<g stroke-dasharray="21 19">${line(20,345,474,345,'#ffffffbd',5)}</g>`+line(78,243,78,329,'#ffef9a',6)+line(425,138,425,330,ink,5);
   out+=seq(12,i=>rect(425+(i%4)*14,132+Math.floor(i/4)*14,14,14,0,(i%2===Math.floor(i/4)%2)?ink:'#fff'));
-  out+=text(78,389,'A',28,'#fff')+text(425,389,'B',28,'#fff');
+  out+=text(78,389,'A',32,'#fff')+text(425,389,'B',32,'#fff');
+  if(settings){
+   const tag=rate(settings.speed);
+   out+=rect(145,34,234,58,22,'#ffffffed','#b1d5ed')+text(265,73,tag,34,blue)+
+    path('M96 377H407M112 365L96 377L112 389M391 365L407 377L391 389','none','#fff',4)+
+    rect(173,352,156,50,18,'#113e63')+text(251,388,metres(settings.metres),33,'#fff')
+  }
   let shape='';
   if(obj===1)shape=path('M-65-22V-50L-42-55L-22-87H26L44-57L65-43V-22Z','#f35f44','#aa4231',3)+path('M-31-55L-16-78H19L33-55Z','#d2f6ff')+rect(44,-46,18,10,3,'#ffe595')+[-37,38].map(h=>group(h,-20,circle(0,0,19,ink)+circle(0,0,10,'#b7d0df')+line(-8*Math.sin(x/19),-8*Math.cos(x/19),8*Math.sin(x/19),8*Math.cos(x/19),ink))).join('');
   if(obj===2)shape=group(0,-35,`<g transform="rotate(${(x-78)/35*180/Math.PI})">${circle(0,0,35,'#ff9e3d','#873f23',3)+path('M0-34V34M-34 0H34M-26-22Q0-7 26-22M-26 22Q0 7 26 22','none','#873f23',3)}</g>`);
-  if(obj===3)shape=group(0,Math.sin(t*4)*4,line(0,-135,0,-21,ink,5)+path('M-5-137L-58-45H-5Z','#fff')+path('M7-117L52-45H7Z','#ffbd34')+path('M-69-33H70L48-5H-47Z','#e75244')+path('M-72 0q17-8 35 0t35 0t35 0t35 0','none','#cdffff',5));
+  if(obj===3)shape=group(0,Math.sin(Math.min(t,duration(config))*4)*4,line(0,-135,0,-21,ink,5)+path('M-5-137L-58-45H-5Z','#fff')+path('M7-117L52-45H7Z','#ffbd34')+path('M-69-33H70L48-5H-47Z','#e75244')+path('M-72 0q17-8 35 0t35 0t35 0t35 0','none','#cdffff',5));
   if(obj===4){
-   const a=Math.sin(13*t),y=-75-7*Math.abs(a);
+   const a=Math.sin(13*Math.min(t,duration(config))*(config.speed||4)/4),y=-75-7*Math.abs(a);
    shape=group(0,y,[-1,1].map(sign=>{
     const z=a*sign;
     return path(`M-3 1L${10+22*z} 29L${35*z-6} ${-y}h14`,'none',sign===1?ink:'#345785',12)+path(`M9-36L${-22*z} -10l26-6`,'none','#b46d4f',10)
@@ -362,8 +380,11 @@ function clockArt(kind,v){
 }
 function timingLog(r){
  if(r.length<6)return '';
- const [i,k,n,estimate,a,v,...trials]=r;
- return `<td>${txt(events[i])} × ${n} · ${txt(watches[k])}<br>${T('Ước lượng','Estimate')} · ${seconds(estimate)}<br>${a?T('Tự dừng','Auto stop'):T('Tự bấm','Manual')}</td><td><b>${precise(v,k)} s</b> · ${T('ĐCNN','Resolution')} ${seconds(watches[k][2])}${cyclic(i)?'<br>T ≈ '+seconds(v/n):''}${trials.length?'<br>'+T('Trung bình','Mean')+' ≈ '+seconds((v+trials.reduce((x,y)=>x+y,0))/(trials.length+1)):''}</td>`
+ const [i,k,n,guess,a,v,...history]=r;
+ // Original rows end in previous readings. New rows prefix a negative tag and the motion settings.
+ const tagged=history[0]===-1,trials=tagged?history.slice(3):history;
+ const detail=tagged?motionLabel({obj:i,count:n,metres:history[1],speed:history[2]}):'× '+n;
+ return `<td>${txt(events[i])} · ${txt(watches[k])}<br>${detail}<br>${guess?T('Ước lượng','Estimate')+' · '+seconds(guess)+'<br>':''}${a?T('Tự dừng','Auto stop'):T('Tự bấm','Manual')}</td><td><b>${precise(v,k)} s</b> · ${T('ĐCNN','Resolution')} ${seconds(watches[k][2])}${cyclic(i)?'<br>T ≈ '+seconds(v/n):''}${trials.length?'<br>'+T('Trung bình','Mean')+' ≈ '+seconds((v+trials.reduce((x,y)=>x+y,0))/(trials.length+1)):''}</td>`
 }
 function timing(root,store){
  const grid=root.closest('.expGrid'),panel=root.closest('.expPanel'),host=$('.knobs',grid),actions=$('.actions',host),record=$('[data-act=record]',actions);
@@ -371,7 +392,7 @@ function timing(root,store){
  panel.classList.add('dm-lab','direct-lab','dm-timing');msg.className='dm-status';msg.setAttribute('role','status');ui.className='dm-ui';
  $$('button',actions).forEach(b=>{if(!['labReset','record'].includes(b.dataset.act))b.remove()});host.replaceChildren(ui,msg,actions);
  const s=store.desk??=freshTime();
- let raf=0,start=0;
+ let raf=0,start=0,preview=false;
  const feedback=(a,b,ok=false)=>{msg.classList.toggle('dm-ok',ok);msg.innerHTML=dual([a,b])};
  const value=()=>displayed(s.elapsed,s.kind);
  const zoomMarks=v=>{
@@ -380,111 +401,198 @@ function timing(root,store){
   const wholeTurns=Math.floor(v/turn);
   return strip(Math.round((v%turn)/d),d,turn/d,5,'s')+(wholeTurns?'<div class="dm-turns">'+T('Cộng thêm ','Add ')+seconds(wholeTurns*turn)+T(' cho các vòng kim đã đi hết.',' for completed revolutions.')+'</div>':'')
  };
- const state=()=>s.stage===2?T('Chưa đặt lại','Reset needed'):s.stage===4?T('Đã dừng','Stopped'):!s.running?T('Sẵn sàng','Ready'):s.elapsed>=duration(s)?T('Đã đến đích!','Finished!'):T('Đang đo','Timing');
- const mode=()=>`<div class="dm-row">${button('manual',T('Tự bấm','Manual'),pressed(!s.auto)+disabled(s.running))}${button('auto',T('Tự dừng','Auto stop'),pressed(s.auto)+disabled(s.running))}</div>`;
+ const state=()=>s.stage===2?T('Đưa về 0','Reset to zero'):s.stage===4?T('Đã dừng','Stopped'):!s.running?T('Sẵn sàng','Ready'):s.elapsed>=duration(s)?T('Đã đến đích!','Finished!'):T('Đang đo','Timing');
+ const mode=()=>`<div class="dm-row">${button('auto',T('Tự dừng','Auto stop'),pressed(s.auto)+disabled(s.running))}${button('manual',T('Tự bấm','Manual'),pressed(!s.auto)+disabled(s.running))}</div>`;
  const pad=()=>s.stage===2?button('reset',T('Về 0','Reset to 0')+' · RESET','','dm-next'):s.stage===3?(s.running?button('stop',T('Dừng','Stop')+' ■',disabled(s.auto),'dm-stop'):button('go','▶ '+T('Bắt đầu','Start'),'','dm-next')):'';
- $('#labWhy',panel).innerHTML=dual(['Ước lượng rồi chọn đồng hồ. Kiểm tra số 0 trước khi bấm giờ. Bấm dừng sớm hoặc muộn đều làm sai kết quả. Với con lắc và lò xo, lấy tổng thời gian chia cho số dao động. Hãy so sánh một lần đo 1 dao động với một lần đo 10 dao động.','Estimate, choose a timer and reset it. Stopping early or late introduces error. For the pendulum and spring, divide the total time by the number of cycles. Compare timing one cycle with timing ten.']);
+ const previewTitle=()=>preview?T('■ Dừng xem','■ Stop preview'):T('▷ Xem thử','▷ Preview');
+ const routeOption=(code,title,values,format)=>`<label>${title}<select data-time="${code}" aria-label="${title}">${values.map(v=>`<option value="${v}" ${s[code]===v?'selected':''}>${format(v)}</option>`).join('')}</select></label>`;
+ const cycleTitle=()=>T('Số dao động','Cycles');
+ function settings(){
+  const e=events[s.obj];
+  const selections=cyclic(s.obj)?
+   `<div class="tm-period"><div>${T('Một dao động','One cycle')}<b>${seconds(e[2])}</b></div><label>${cycleTitle()} <output>${s.count}</output>${range('count',cycleTitle(),s.count,20,1)}</label></div>`:
+   routeOption('metres',T('Quãng đường A–B','Distance A–B'),e[3],metres)+routeOption('speed',T('Tốc độ','Speed'),e[4],rate);
+  return `<div class="tm-settings">${selections}</div>`
+ }
+ function explain(){
+  $('#labWhy',panel).innerHTML=dual(cyclic(s.obj)?
+   ['Thời gian của nhiều dao động bằng thời gian một dao động nhân với số dao động. Để giảm ảnh hưởng của việc bấm chậm, em có thể đo 10 dao động rồi chia số chỉ cho 10.','Multiply the period by the number of cycles. To reduce the effect of reaction time, time ten cycles and divide the reading by ten.']:
+   ['Vật chuyển động đều từ A đến B. Lấy quãng đường tính bằng mét chia cho tốc độ tính bằng mét mỗi giây để ước lượng thời gian theo giây. Nếu giữ nguyên quãng đường và tăng gấp đôi tốc độ, thời gian đi sẽ giảm một nửa.','The object moves at constant speed from A to B. Divide the distance in metres by the speed in metres per second to estimate the time in seconds. Doubling the speed halves the travel time for the same distance.'])
+ }
  function draw(){
-  const k=s.stage,[,,d,turn]=watches[s.kind],v=k===2?displayed(3,s.kind):value();
+  const k=s.stage,d=watches[s.kind][2],v=k===2?displayed(3,s.kind):value();
   const progress=Math.min(1,s.elapsed/duration(s));
   const active=k===2||k===3&&(!s.running||!s.auto);
-  const face=`<g class="dm-event">${eventArt(s.obj,s.elapsed,s.count)}</g><g class="dm-clock">${clockArt(s.kind,v)}</g>`;
+  const face=`<g class="dm-event">${eventArt(s.obj,s.elapsed,s.count,s)}</g><g class="dm-clock">${clockArt(s.kind,v)}</g>`;
   const cover=active?`<button type="button" class="dm-dial" aria-label="${T('Bấm mặt đồng hồ','Press clock face')}" data-measure="${k===2?'reset':s.running?'stop':'go'}"></button>`:'';
-  const guide=k<=1?T('Chọn chuyển động và đồng hồ','Select motion and timer'):state();
-  root.innerHTML=steps(timeSteps,k)+`<div class="dm-board"><div class="dm-face">${svg('0 0 900 420',face)}${cover}</div><div class="dm-strip">${zoomMarks(v)}</div></div>`;
-  board.innerHTML=`<div class="dm-progress"><i style="width:${progress*100}%"></i></div><div class="dm-head"><strong>${txt(events[s.obj])} · <span data-phase>${guide}</span></strong>${pad()}</div>`+(k>=2?spec('60 s',seconds(d)):'');
+  const heading=s.quick?`<div class="dm-steps"><strong>${txt(events[s.obj])} · ${T('Đo nhanh','Quick timing')}</strong></div>`:steps(timeSteps,k);
+  root.innerHTML=heading+`<div class="dm-board"><div class="dm-face">${svg('0 0 900 420',face)}${cover}</div><div class="dm-strip">${zoomMarks(v)}</div></div>`;
+  board.classList.toggle('dm-finish',k===4&&s.elapsed>=duration(s));
+  const progressLine=`<div class="dm-progress"><i style="width:${progress*100}%"></i></div>`;
+  board.innerHTML=k===0?progressLine+settings()+`<div class="tm-preview"><b>${txt(events[s.obj])}</b>${button('preview',previewTitle())}</div>`:
+   progressLine+`<div class="dm-head"><strong>${k===1?txt(events[s.obj]):motionLabel(s)} <span data-phase>${k===1?'':state()}</span></strong>${pad()}</div>`+(k>=2?spec('60 s',seconds(d)):'');
   if(k===1)board.innerHTML+=hint(s.kind===2?'Chữ số cuối ứng với một phần trăm giây.':'Đếm số khoảng giữa hai vạch ghi số trong dải phóng to.',s.kind===2?'The last digit represents hundredths of a second.':'Count the spaces between two numbered marks on the enlarged scale.');
-  record.disabled=!s.done;
+  actions.hidden=k!==4;record.disabled=!s.done;
+ }
+ function estimateHelp(){
+  const eq=formula(s),answer=num(+duration(s).toFixed(2));
+  const clue=cyclic(s.obj)?T('Số dao động × thời gian một dao động','Cycles × period'):T('Thời gian ≈ Quãng đường ÷ Tốc độ','Time ≈ Distance ÷ Speed');
+  return `<div class="tm-help"><div><span>${clue}</span><b>${eq} ${s.help?'≈ '+answer+' s':'≈ ? s'}</b></div>${button('hint',s.help?T('Ẩn','Hide'):T('Gợi ý','Hint'),pressed(s.help))}</div>`
+ }
+ function choose(){
+  return `<div class="dm-shelf dm-events">${events.map((o,i)=>button('event'+i,svg('0 0 500 418',eventArt(i,0,1))+'<span>'+txt(o)+'</span>',pressed(s.obj===i))).join('')}</div>`+
+   estimateHelp()+`<label class="dm-entry">${T('Em ước lượng','My estimate')}<span>${input(T('Ước lượng tổng thời gian','Estimated total time'),s.estimate,T('Tùy chọn','Optional'))} s</span></label>
+   <div class="dm-row tm-paths">${button('quick','▶ '+T('Đo nhanh','Quick timing'),'','dm-next')}${button('next',T('Đo theo 5 bước','Guided practice')+' →')}</div>`
+ }
+ function instrument(){
+  const options=watches.map((o,i)=>button('watch'+i,txt(o),pressed(i===s.kind))).join('');
+  const divisions=watches.map((o,i)=>button('div'+i,seconds(o[2]))).join('');
+  return `<b>${T('Chọn loại đồng hồ','Choose a timer')}</b><div class="dm-row dm-three">${options}</div>`+
+   hint('Bấm vào độ chia nhỏ nhất của đồng hồ vừa chọn.','Tap the smallest division of the selected timer.')+
+   `<div class="dm-row dm-three">${divisions}</div>${back()}`
+ }
+ function observe(){
+  if(s.quick)return hint('Đồng hồ điện tử tự chạy và dừng khi chuyển động kết thúc.','The digital timer stops automatically when the motion ends.')+button('new',T('Đổi chuyển động','Change motion'));
+  const how=s.auto?
+   ['Bấm Bắt đầu. Đồng hồ sẽ tự dừng khi vật hoàn thành chuyển động.','Press Start. The timer stops automatically at the end of the motion.']:
+   cyclic(s.obj)?['Bấm Bắt đầu. Khi đếm đủ '+s.count+' dao động, bấm Dừng.','Press Start. Stop after '+s.count+' full cycles.']:
+    ['Bấm Bắt đầu. Khi mũi tên trắng đến B, bấm Dừng.','Press Start. Stop when the white arrow reaches B.'];
+  return mode()+hint(...how)+(s.auto?'':hint('Có thể bấm vào mặt đồng hồ hoặc dùng phím cách.','You can click the clock face or press Space.'))+
+   (s.running?button('abort',T('Hủy lần đo','Cancel trial')):back())
+ }
+ function result(){
+  const v=value(),guess=estimate(s),detail=cyclic(s.obj)?' · T ≈ '+seconds(v/s.count):'';
+  const summary=`<div class="tm-result"><span>${T('Thời gian đo được','Measured time')}</span><strong>${precise(v,s.kind)} s${detail}</strong>${guess?`<span>${T('Ước lượng','Estimate')} ${seconds(guess)} · ${T('Chênh lệch','Difference')} ${seconds(Math.abs(v-guess))}</span>`:''}</div>`;
+  const read=s.quick?summary:hint('Đọc tổng thời gian trên đồng hồ. Số chỉ được làm tròn đến vạch gần nhất.','Read the total time. This model rounds to the nearest division.')+entry(T('Tổng thời gian','Total time'),s.answer,'s');
+  return read+`<div class="dm-row">${s.quick?'':button('check',T('Kiểm tra','Check'),'','dm-next')}${button('retry',T('Đo lại','Repeat'))}${button('new',T('Đổi vật','Change object'))}</div>`+(s.quick?button('guide',T('Thực hành với 5 bước','Try guided practice')+' →'):'')
  }
  function render(){
-  const k=s.stage;
-  draw();
-  let html='';
-  if(!k){
-   html=`<div class="dm-shelf dm-events">${events.map((o,i)=>button('event'+i,svg('0 0 500 418',eventArt(i,0,1))+'<span>'+txt(o)+'</span>',pressed(s.obj===i))).join('')}</div>`;
-   if(cyclic(s.obj))html+=`<div class="dm-head"><b>${T('Số dao động','Cycles')}</b><output>${s.count}</output></div>`+range('count',T('Số dao động','Cycles'),s.count,20,1);
-   html+=entry(T('Ước lượng tổng thời gian','Estimated total time'),s.estimate,'s')+next()
-  }else if(k===1){
-   html=hint('Chọn đồng hồ rồi xác định độ chia nhỏ nhất theo giây.','Select a timer and determine its smallest division in seconds.')+
-   `<div class="dm-row dm-three">${watches.map((o,i)=>button('watch'+i,txt(o),pressed(i===s.kind))).join('')}</div>`+entry(T('Độ chia nhỏ nhất','Smallest division'),s.resolution,'s')+`<div class="dm-row">${back()}${next('next',T('Kiểm tra','Check'))}</div>`
-  }else if(k===2){
-   html=hint('Đồng hồ còn số chỉ của lần đo trước. Bấm Về 0 dưới hình trước khi bắt đầu.','The timer still shows a previous reading. Press Reset to 0 below the animation to clear it.')+back()
-  }else if(k===3){
-   html=mode()+hint(...(cyclic(s.obj)?['Bấm Bắt đầu. Mỗi lần vật trở về vị trí ban đầu tính là một dao động. Dừng khi đếm đủ '+s.count+' dao động.','Press Start. Each full return counts as one cycle. Stop after '+s.count+' cycles.']:['Bấm Bắt đầu để vật rời A. Bấm Dừng khi mũi tên trắng đến vạch B.','Press Start to leave A. Press Stop when the white arrow reaches line B.']))+
-   (s.auto?hint('Đồng hồ sẽ tự dừng ở cuối chuyển động.','The timer will stop as the motion ends.'):hint('Bấm mặt đồng hồ, nút dưới hình hoặc phím cách để bắt đầu và dừng.','Click the clock, use the button below it or press Space to start and stop.'))+
-   (s.running?button('abort',T('Hủy lần đo','Cancel trial')):back())
-  }else{
-   html=hint('Đọc tổng thời gian trên đồng hồ. Trong mô phỏng, số chỉ được làm tròn đến vạch gần nhất.','Read the total time. This model rounds to the nearest division.')+
-    entry(T('Tổng thời gian','Total time'),s.answer,'s')+`<div class="dm-row">${button('check',T('Kiểm tra','Check'),'','dm-next')}${button('retry',T('Đo lại','Repeat'))}${button('new',T('Đổi vật','Change object'))}</div>`
-  }
+  draw();explain();
+  let html=[choose,instrument,()=>hint('Bấm Về 0 hoặc bấm vào mặt đồng hồ để xóa số chỉ cũ.','Press Reset to 0 or click the clock face to clear the previous reading.')+back(),observe,result][s.stage]();
   if(s.trials.length)html+='<div class="dm-prior">'+T('Lần trước','Previous')+' · '+s.trials.map(seconds).join(' / ')+'</div>';
   if(s.compare)html+='<div class="dm-prior">'+(s.compare[0]?T('Tự dừng','Auto stop'):T('Tự bấm','Manual'))+' · '+seconds(s.compare[1])+'</div>';
-  ui.innerHTML=html
+  ui.innerHTML=html;
+  if(s.stage===4&&s.done&&!s.quick)correct()
  }
- function cancel(){cancelAnimationFrame(raf);s.running=false;raf=0}
+ function cancel(){cancelAnimationFrame(raf);s.running=false;preview=false;raf=0}
+ function showStage(){
+  const scene=$('.stage',grid),r=scene.getBoundingClientRect();
+  if(r.top<0||r.bottom>innerHeight)scene.scrollIntoView({block:'center',behavior:'instant'})
+ }
  function finish(t){
-  cancel();s.elapsed=Math.min(t,60);s.stage=4;render()
+  cancel();s.elapsed=Math.min(t,60);s.stage=4;s.done=s.quick;render();
+  if(t+.000001<duration(s))feedback('Em đã dừng sớm. Bấm Đo lại hoặc chọn Tự dừng để xem trọn chuyển động.','You stopped early. Repeat or use Auto stop to see the whole motion.')
+ }
+ function correct(){
+  const v=value(),end=duration(s),guess=estimate(s);
+  const result=precise(v,s.kind)+' s'+(cyclic(s.obj)?' · T ≈ '+seconds(v/s.count):''),avg=seconds((v+s.trials.reduce((a,b)=>a+b,0))/(s.trials.length+1));
+  feedback('Đọc đúng! '+result+'. Thời gian mô phỏng là '+seconds(end)+'. Chênh lệch '+seconds(Math.abs(v-end))+'.'+(guess?' Em ước lượng '+seconds(guess)+', lệch số đo '+seconds(Math.abs(v-guess))+'.':'')+(s.trials.length?' Trung bình các lần đo ≈ '+avg+'.':''),'Correct! '+result+'. Simulated duration is '+seconds(end)+'. Difference '+seconds(Math.abs(v-end))+'.'+(guess?' Your estimate was '+seconds(guess)+', differing from the reading by '+seconds(Math.abs(v-guess))+'.':'')+(s.trials.length?' Mean ≈ '+avg+'.':''),true)
+ }
+ function frame(t){
+  $('.dm-event',root).innerHTML=eventArt(s.obj,t,s.count,s);
+  $('.dm-progress i',board).style.width=Math.min(100,t/duration(s))+'%'
+ }
+ function endPreview(){
+  cancel();frame(0);
+  const b=$('[data-measure=preview]',board);
+  if(b)b.textContent=previewTitle()
  }
  function tick(now){
-  if(!root.isConnected){cancelAnimationFrame(raf);return}if(!s.running){cancel();return}
+  if(!root.isConnected||(!preview&&!s.running))return;
   const t=Math.max(0,(now-start)/1000),end=duration(s);
-  if(s.auto&&t>=end){finish(end);return}
-  if(t>=60){finish(60);return}
-  if(t-s.elapsed>=.025){
-   const before=value();
-   s.elapsed=t;
-   $('.dm-event',root).innerHTML=eventArt(s.obj,t,s.count);
-   if(before!==value()){
-    $('.dm-clock',root).innerHTML=clockArt(s.kind,value());
-    $('.dm-strip',root).innerHTML=zoomMarks(value())
+  if(preview){
+   if(t>=end){frame(end);preview=false;$('[data-measure=preview]',board).textContent=T('▷ Xem lại','▷ Replay');return}
+   frame(t)
+  }else{
+   if(s.auto&&t>=end){finish(end);return}
+   if(t>=60){finish(60);return}
+   if(t-s.elapsed>=.018){
+    const before=value();s.elapsed=t;frame(t);
+    if(before!==value()){
+     $('.dm-clock',root).innerHTML=clockArt(s.kind,value());
+     $('.dm-strip',root).innerHTML=zoomMarks(value())
+    }
+    $('[data-phase]',board).textContent=state();
+    if(t>=end)board.classList.add('dm-finish')
    }
-   $('[data-phase]',board).textContent=state();
-   $('.dm-progress i',board).style.width=Math.min(100,t/end*100)+'%';
-   if(t>=end)board.classList.add('dm-finish')
   }
   raf=requestAnimationFrame(tick)
  }
+ function begin(quick){
+  cancel();
+  if(quick){s.auto=true;s.kind=2}
+  s.quick=quick;s.stage=3;s.elapsed=0;s.done=false;s.answer='';s.running=true;render();
+  if(!s.auto)$('[data-measure=stop]',board).focus({preventScroll:true});
+  showStage();start=performance.now();raf=requestAnimationFrame(tick)
+ }
+ function setup(){
+  const {obj,count,metres,speed,estimate,kind}=s;
+  cancel();Object.assign(s,freshTime(obj),{count,metres,speed,estimate,kind})
+ }
  function doAction(a){
-  let i=+a.slice(-1);
+  const i=+a.slice(-1);
   msg.textContent='';
-  if(a.startsWith('event')){s.obj=i;s.count=1;s.estimate=''}
-  else if(a.startsWith('watch')){s.kind=i;s.resolution=''}
-  else if(a==='next'){
-   if(!s.stage&&!(parse(s.estimate)>0))return feedback('Hãy nhập một ước lượng dương theo giây.','Give a positive estimate in seconds.');
-   if(s.stage===1&&parse(s.resolution)!==watches[s.kind][2])return feedback('Thử lại. Lấy hiệu hai số cạnh nhau chia cho số khoảng giữa chúng. Với đồng hồ điện tử, xem hàng cuối cùng.','Try again. Divide the difference between labels by the number of gaps. Check the last digit on a digital display.');
-   s.stage++
+  if(a==='preview'){
+   if(preview){endPreview();return}
+   preview=true;frame(0);$('[data-measure=preview]',board).textContent=previewTitle();
+   start=performance.now();raf=requestAnimationFrame(tick);return
+  }
+  if(a==='hint'){
+   s.help=!s.help;$('.tm-help',ui).outerHTML=estimateHelp();return
+  }
+  if(preview)endPreview();
+  if(a.startsWith('event')){
+   if(s.obj===i)return;
+   Object.assign(s,freshTime(i))
+  }else if(a.startsWith('watch'))s.kind=i;
+  else if(a==='quick'){
+   if(s.estimate.trim()&&!estimate(s))return feedback('Nhập số giây lớn hơn 0 hoặc để trống để đo ngay.','Enter a positive estimate or leave it blank to start.');
+   begin(true);return
+  }
+  else if(a==='next'||a==='guide'){
+   if(s.estimate.trim()&&!estimate(s))return feedback('Nhập số giây lớn hơn 0 hoặc để trống để thực hành.','Enter a positive number of seconds or leave the estimate blank.');
+   setup();s.stage=1
+  }else if(a.startsWith('div')){
+   if(i!==s.kind)return feedback('Hãy thử lại. Chia hiệu hai số ghi trên đồng hồ cho số khoảng giữa chúng. Với đồng hồ điện tử, xem chữ số cuối.','Try again. Divide the difference between two numbered marks by the number of spaces. On a digital timer, look at the last digit.');
+   s.stage=2
   }else if(a==='back'){s.stage--;s.trials=[];s.compare=null}
   else if(a==='reset'){s.stage=3;s.elapsed=0}
-  else if(a==='auto'||a==='manual'){if(s.auto!==(a==='auto')){
+  else if(a==='auto'||a==='manual'){
+   if(s.auto!==(a==='auto')){
     if(s.trials.length)s.compare=[s.auto,s.trials.at(-1)];
     s.auto=a==='auto';s.trials=[]
-   }}
-  else if(a==='go'&&!s.running&&s.stage===3){
-   s.running=true;s.elapsed=0;render();
-   if(!s.auto)$('[data-measure=stop]',board).focus({preventScroll:true});
-   start=performance.now();raf=requestAnimationFrame(tick);return
-  }else if(a==='stop'&&s.running&&!s.auto){finish((performance.now()-start)/1000);return}
+   }
+  }else if(a==='go'&&!s.running&&s.stage===3){begin(false);return}
+  else if(a==='stop'&&s.running&&!s.auto){finish((performance.now()-start)/1000);return}
   else if(a==='abort'||a==='retry'){
    if(s.done&&s.elapsed+.000001>=duration(s))s.trials=[...s.trials,value()].slice(-4);
+   if(s.quick){begin(true);return}
    cancel();s.stage=2;s.elapsed=0;s.done=false;s.answer=''
-  }else if(a==='new'){Object.assign(s,freshTime())}
+  }else if(a==='new')setup();
   else if(a==='check'){
-   const v=value(),end=duration(s);
-   if(Math.abs(parse(s.answer)-v)>1e-8||!Number.isFinite(parse(s.answer)))return feedback('Xem lại kim, vạch chia hoặc chữ số cuối trên màn hình. Nhập tổng thời gian theo giây.','Check the hand, marks or last digit. Enter the total time in seconds.');
-   if(s.elapsed+.000001<end)return feedback('Em đã đọc đúng nhưng bấm dừng quá sớm. Hãy đo lại đến khi vật hoàn thành chuyển động.','Correct reading, but you stopped too early. Repeat the entire motion.');
-   s.done=true;record.disabled=false;
-   const result=precise(v,s.kind)+' s'+(cyclic(s.obj)?' · T ≈ '+seconds(v/s.count):''),avg=seconds((v+s.trials.reduce((a,b)=>a+b,0))/(s.trials.length+1));
-   return feedback('Đọc đúng! '+result+'. Thời gian mô phỏng là '+seconds(end)+'. Chênh lệch '+seconds(Math.abs(v-end))+'.'+(s.trials.length?' Trung bình các lần đo ≈ '+avg+'.':''),'Correct! '+result+'. Simulated duration is '+seconds(end)+'. Difference '+seconds(Math.abs(v-end))+'.'+(s.trials.length?' Mean ≈ '+avg+'.':''),true)
+   if(Math.abs(parse(s.answer)-value())>1e-8||!Number.isFinite(parse(s.answer)))return feedback('Xem lại kim, vạch chia hoặc chữ số cuối trên màn hình. Nhập tổng thời gian theo giây.','Check the hand, marks or last digit. Enter the total time in seconds.');
+   if(s.elapsed+.000001<duration(s))return feedback('Em đã đọc đúng nhưng bấm dừng quá sớm. Hãy đo lại đến khi vật hoàn thành chuyển động.','Correct reading, but you stopped too early. Repeat the entire motion.');
+   s.done=true;record.disabled=false;correct();return
   }else return;
-  board.classList.remove('dm-finish');render();
-  if(s.stage===3&&a==='reset')$('[data-measure=go]',board).focus({preventScroll:true})
+  render();
+  if(a==='reset')$('[data-measure=go]',board).focus({preventScroll:true});
+  if(['div0','div1','div2','next','guide','new','retry','reset'].includes(a))showStage()
+ }
+ function updateMotion(){
+  cancel();s.estimate='';s.help=false;msg.textContent='';
+  const inp=$('input[type=text]',ui);if(inp)inp.value='';
+  $('.tm-help',ui).outerHTML=estimateHelp();
+  frame(0);$('[data-measure=preview]',board).textContent=previewTitle()
  }
  grid.addEventListener('click',e=>{const b=e.target.closest('[data-measure]');if(b)doAction(b.dataset.measure)});
+ board.onchange=e=>{
+  const key=e.target.dataset.time;
+  if(key==='metres'||key==='speed'){s[key]=+e.target.value;updateMotion()}
+ };
+ board.oninput=e=>{if(e.target.dataset.track==='count'){s.count=+e.target.value;$('output',board).textContent=s.count;updateMotion()}};
  ui.oninput=e=>{
   const t=e.target;msg.textContent='';
-  if(t.type==='range'){s.count=+t.value;$('output',ui).textContent=s.count;draw()}
-  else if(!s.stage)s.estimate=t.value;
-  else if(s.stage===1)s.resolution=t.value;
+  if(!s.stage)s.estimate=t.value;
   else{s.answer=t.value;s.done=false;record.disabled=true}
  };
  ui.onkeydown=e=>{if(e.key==='Enter'&&e.target.type==='text'){e.preventDefault();doAction(s.stage===4?'check':'next')}};
@@ -496,10 +604,11 @@ function timing(root,store){
  };
  if(timing.hotkey)document.removeEventListener('keydown',timing.hotkey);
  timing.hotkey=hotkey;document.addEventListener('keydown',hotkey);
- if(s.running){s.running=false;s.elapsed=0}
+ if(s.running){s.running=false;s.elapsed=0;if(s.quick)setup()}
  render();
- return {grid,cancel,sample:()=>[s.obj,s.kind,s.count,parse(s.estimate),+s.auto,value(),...s.trials]}
+ return {grid,cancel,sample:()=>[s.obj,s.kind,s.count,estimate(s),+s.auto,value(),-1,s.metres,s.speed,...s.trials]}
 }
+
 function attach(id,title,task){
  const lab=labs[id],weigh=id==='6-6',time=id==='6-7';
  lab.title=title;lab.task=task;
@@ -512,7 +621,7 @@ function attach(id,title,task){
    if(a==='labReset'){current?.cancel?.();delete s.desk}
    if(a==='labBig'&&current){
     const grid=current.grid,hook=document.createComment('measurement');grid.before(hook);
-    modal('<h2>'+txt(title)+'</h2>','zoom direct-lab dm-lab');
+    modal('<h2>'+txt(title)+'</h2>','zoom direct-lab dm-lab'+(time?' dm-timing':''));
     const d=$('#modal');d.append(grid);
     d.addEventListener('close',()=>{if(hook.isConnected)hook.replaceWith(grid);else grid.remove()},{once:true});return true
    }
@@ -522,5 +631,5 @@ function attach(id,title,task){
 }
 attach('6-5',['Đo chiều dài trong 5 bước','Measure length in five steps'],['Chọn vật và thước. Kéo vật, đặt mắt rồi tự đọc kết quả. Thử đo lại từ vạch 1 cm.','Pick an object and ruler. Drag the object, position your eye, then read the scale. Try again from the 1 cm mark.']);
 attach('6-6',['Thực hành cân và trừ bì','Weighing and taring'],['Kéo hoặc bấm để đặt các vật lên cân. Bấm vật trên đĩa để lấy ra. Thử đổi cân và trừ bì rồi đọc số chỉ.','Drag or tap objects to load the pan. Tap a weighed object to remove it. Switch scales, tare the bowl and read the display.']);
-attach('6-7',['Đo thời gian chuyển động','Timing moving objects'],['Chọn chuyển động, ước lượng thời gian và xác định độ chia nhỏ nhất. Thử tự bấm giờ rồi so sánh với chế độ tự dừng.','Choose a motion, estimate its duration and find the smallest division. Time it yourself and compare with auto stop.']);
+attach('6-7',['Đo thời gian chuyển động','Timing moving objects'],['Chọn chuyển động rồi bấm Đo nhanh để xem đồng hồ tự dừng. Chọn Đo theo 5 bước để tự thực hành.','Choose a motion, then use Quick timing for an automatic run or Guided practice for five steps.']);
 })();
