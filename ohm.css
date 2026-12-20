@@ -1,0 +1,102 @@
+/* The board and its native controls share the SVG's 800 × 484 coordinate space. */
+.om-lab .expGrid{grid-template-columns:minmax(0,1.78fr) minmax(312px,1fr);gap:clamp(16px,2.4vw,35px)}
+.om-lab .stage,.om-probe .stage,dialog.om-dialog{background:linear-gradient(150deg,#f6fbff,#eaf4ff)}
+.om-lab .stage,.om-probe .stage{padding:13px 14px 14px}
+.om-lab .stage .labZoom{top:12px;right:12px;height:36px;width:36px;border-radius:11px}
+.om-head,.om-state,.om-motion,.om-eq,.om-step{display:flex;align-items:center;justify-content:center}
+.om-head{gap:10px;min-height:36px;justify-content:space-between;padding:0 2px}
+.om-head.om-with-zoom{padding-right:46px}
+.om-state,.om-motion{font-size:.88rem;line-height:1.3;min-height:34px;gap:8px;border-radius:10px;padding:7px 12px;font-weight:650}
+.om-state:before{content:'';width:9px;height:9px;flex-shrink:0;background:currentColor;border-radius:50%}
+.om-on{color:#006e5b;background:#daf8ef}
+.om-zero{color:#395374;background:#e0eaf8}
+.om-off{color:#944007;background:#ffefd7}
+.om-motion{background:#ffffffed;color:#1656a6;border:1px solid #d4e5f8}
+.om-motion:hover:enabled{background:#e2f0ff;border-color:#458cee}
+.om-motion:disabled{background:transparent;border-color:transparent;color:#4c627b}
+.om-board{position:relative;container-type:inline-size;max-width:100%;margin:0 auto 6px;isolation:isolate}
+.om-svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;pointer-events:none}
+.om-board,.om-svg,.om-eq,.om-lab .instruments{font-variant-numeric:tabular-nums}
+.om-switch,.om-dial{position:absolute;box-sizing:border-box}
+.om-switch{left:18.25%;width:22%;top:5.2%;height:27.5%;border-radius:14px;cursor:pointer;background:transparent}
+.om-switch:focus-visible,.om-switch:hover{box-shadow:inset 0 0 0 2px #478edd8c;background:#3889dc0a}
+.om-switch:active{background:#3680e522}
+.om-dial{display:grid;grid-template-columns:25% minmax(0,1fr) 25%;align-items:stretch;background:white;box-shadow:0 3px 6px #1431570b}
+.om-r{top:12.81%;left:50.75%;height:14.05%;width:30%;border:clamp(2px,.48cqw,4px) solid #173b59;border-radius:1cqw}
+.om-u{top:82.23%;left:33.5%;height:15.08%;width:33%;border:1.6px solid #abc7e8;border-radius:2.6cqw}
+.om-step{position:relative;min-width:0;line-height:1;padding:0;touch-action:manipulation;color:#155dc1;font-size:clamp(18px,4.6cqw,37px);font-weight:600;background:#e5f1ff}
+.om-step:enabled:hover{background:#c9e4ff;color:#063e95}
+.om-step:enabled:active{background:#1664d3;color:#fff}
+.om-step:disabled{color:#92a6be;background:#eff4fb}
+.om-step:first-child{border-radius:inherit;border-top-right-radius:0;border-bottom-right-radius:0;border-right:1px solid #c6dbf3}
+.om-step:last-child{border-radius:inherit;border-top-left-radius:0;border-bottom-left-radius:0;border-left:1px solid #c6dbf3}
+.om-step:focus-visible,.om-number:focus-visible,.om-input:focus-visible{outline-offset:0;z-index:2}
+.om-edit{position:relative;min-width:0;min-height:0}
+.om-number,.om-input{position:absolute;inset:0;line-height:1;width:100%;height:100%;border:0;color:#173b59;font-size:clamp(12px,3.85cqw,37px);font-weight:740;letter-spacing:-.025em;text-align:center;white-space:nowrap}
+.om-number{cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.om-number:hover{background:#f1f8ff}
+.om-number.om-dragging,.om-input{color:#094eb5;background:#eef6ff}
+.om-input{outline-offset:0;padding:0;margin:0;font:inherit;font-size:clamp(16px,3.6cqw,30px);font-weight:700;border-radius:0}
+.om-lab .knob+.knob{margin-top:12px;padding-top:12px}
+.om-lab .knob input{height:30px;margin:4px 0 0}
+.om-lab .segments button{min-width:86px}
+.om-lab .segments button[data-value="2-1"][aria-pressed="true"]{background:#e2faf3;color:#006a57;border-color:#21aa86}
+.om-lab .segments button[data-value="2-0"][aria-pressed="true"]{background:#fff1dc;color:#903e04;border-color:#da8e39}
+.om-eq{margin:15px 0 0;gap:clamp(8px,1.12vw,18px);padding:11px 6px;line-height:1.25;background:#f2f7ff;border:1px solid #dce9f8;border-radius:13px;color:#26436a;font-size:1.05rem;font-weight:600}
+.om-eq strong{font-size:1.23rem;color:#1158ba}
+.om-fraction{display:inline-grid;min-width:36px;text-align:center;font-size:.95rem}
+.om-fraction b{font-weight:640;padding:3px 4px}
+.om-fraction b:first-child{color:#7242ae;border-bottom:1.6px solid #294a6c}
+.om-fraction sub{line-height:0}
+.om-lab .knobs .actions{margin-top:17px}
+.om-lab .instruments,.om-dialog .instruments,.om-probe .instruments{margin-top:8px;display:grid;grid-template-columns:1.22fr .9fr 1.1fr;align-items:stretch}
+.om-lab .instruments>div,.om-dialog .instruments>div,.om-probe .instruments>div{line-height:1.42;display:grid;align-content:center}
+.om-lab .instruments>div:last-child strong,.om-dialog .instruments>div:last-child strong,.om-probe .instruments>div:last-child strong{color:#713db2}
+.om-lab .instruments>div:nth-child(2) strong,.om-dialog .instruments>div:nth-child(2) strong,.om-probe .instruments>div:nth-child(2) strong{color:#173b59}
+dialog.om-dialog{width:min(97%,1130px);max-height:97dvh;padding:16px 22px}
+.om-dialog h2{margin:0 42px 14px 0;font-size:1.18rem}
+.om-dialog .om-board{width:min(100%,max(290px,calc((94dvh - 213px)*1.65)))}
+.om-dialog .instruments{max-width:850px;margin:7px auto 2px}
+.om-dialog .om-head{max-width:940px;margin:auto}
+@media(max-width:940px){
+ .om-lab .expGrid{grid-template-columns:minmax(0,1fr)}
+ .om-lab .knob+.knob{margin-top:9px;padding-top:9px}
+ .om-lab .knob input{height:37px}
+ .om-lab .om-board{max-width:675px}
+}
+@container (max-width:450px){
+ .om-r{width:32%;left:49.75%;height:17%;top:11.34%}
+ .om-u{width:38%;left:31%;height:17%;top:81%}
+ .om-step:after{position:absolute;content:'';inset:-6px -3px}
+ .om-svg text{font-size:33px}
+ .om-svg text.om-amp{font-size:30px}
+ .om-switch{height:31%}
+ .om-number{font-size:4.2cqw}
+}
+@media(max-width:600px){
+ .om-lab .stage,.om-probe .stage{padding:6px 3px 8px;margin-inline:-8px}
+ .om-lab .stage .labZoom{top:7px;right:6px;width:34px;height:34px}
+ .om-head{gap:4px;margin:0 2px 6px}
+ .om-head.om-with-zoom{padding-right:36px}
+ .om-state,.om-motion{font-size:.78rem;padding:5px 7px;min-height:34px;gap:5px;border-radius:9px}
+ .om-state:before{width:7px;height:7px}
+ .om-lab .instruments,.om-dialog .instruments,.om-probe .instruments{padding:0 3px;grid-template-columns:1.12fr .86fr 1.02fr;gap:4px}
+ .om-lab .instruments strong,.om-dialog .instruments strong{font-size:1rem}
+ .om-lab .instruments span,.om-dialog .instruments span{font-size:.8rem}
+ .om-lab .expTitle>span{display:none}
+ .om-lab .knobs .actions{margin-top:12px}
+ .om-lab .om-eq{font-size:1rem;padding:8px 4px;gap:9px}
+ .om-lab .om-eq strong{font-size:1.08rem}
+ dialog.om-dialog{padding:14px 6px}
+ .om-dialog h2{font-size:1rem;padding-left:6px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ dialog.om-dialog{padding:6px}
+ .om-dialog h2{display:none}
+ .om-dialog .om-head{position:absolute;inset:8px 4px auto;align-items:start;pointer-events:none;padding-right:36px}
+ .om-dialog .om-head>*{pointer-events:auto}
+ .om-dialog .om-board{width:min(100%,calc((95dvh - 60px)*1.65));margin:0 auto 4px}
+ .om-dialog .instruments{margin:0 auto;gap:4px}
+ .om-dialog .instruments>div{display:flex;justify-content:center;align-items:center;gap:6px;padding:5px}
+ .om-dialog .dismiss{top:3px;right:3px;z-index:1}
+}
