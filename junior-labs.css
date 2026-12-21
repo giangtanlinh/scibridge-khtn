@@ -1,0 +1,126 @@
+/* The two grade 6 workbenches share the notebook and the site's breakpoints. */
+.jr-lab .expGrid {row-gap:17px}
+.jr-lab .jr-tabs,.jr-lab .jr-pair,.jr-lab .jr-presets,.jr-lab .jr-transport,.jr-lab .jr-title,.jr-lab .jr-input{
+ display:flex;align-items:center;gap:9px
+}
+.jr-lab [hidden]{display:none!important}
+.jr-lab .jr-btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ color:#274a6f;background:#fff;border:1px solid #ccdeef;border-radius:11px;
+ padding:10px 12px;min-height:44px;line-height:1.3;font-size:.95rem;font-weight:650;
+ touch-action:manipulation;transition:background .16s,border-color .16s,color .16s
+}
+.jr-lab .jr-btn:is(:hover,:focus-visible):not(:disabled){background:#f0f7ff;color:#0f529d;border-color:#69a4db}
+.jr-lab .jr-btn[aria-pressed=true]{background:#e8f3ff;border-color:#2d82da;color:#0b59b4}
+.jr-lab .jr-main,.jr-lab .jr-main[aria-pressed=true]{color:#fff;background:#1564ca;border-color:#1564ca}
+.jr-lab .jr-main:not(:disabled):hover{color:#fff;background:#1355a7}
+.jr-lab .jr-btn:disabled{color:#65819d;background:#eef4fa;border-color:#d8e3ee;cursor:default}
+.jr-lab .jr-pair>*{flex:1;min-width:0}
+.jr-lab .jr-presets>*{flex:1;min-width:0;padding-inline:4px;font-size:.88rem}
+.jr-lab .jr-presets{margin-top:8px}
+.jr-lab .jr-small{font-size:.86rem;min-height:36px;padding:7px 11px;white-space:nowrap}
+.jr-lab .jr-wide{width:100%;font-size:1rem}
+.jr-lab .jr-tabs{grid-column:1/-1}
+.jr-lab .jr-tabs button{min-width:0;min-height:45px;padding-inline:18px}
+.jr-lab .jr-tabs span,.jr-lab .jr-sequence span{
+ display:grid;place-items:center;flex:none;border-radius:50%;width:24px;height:24px;background:#e7eff8;color:#2a5d87;font-size:.83rem
+}
+.jr-lab .jr-tabs [aria-pressed=true] span,.jr-lab .jr-sequence [aria-pressed=true] span{color:white;background:#1164cf}
+.jr-lab .jr-title{justify-content:space-between;min-height:39px;padding:0 45px 7px 4px;line-height:1.3;color:#194874}
+dialog.jr-lab .jr-title{padding-right:5px}
+.jr-lab .jr-drawing{display:block;height:auto;user-select:none;-webkit-user-select:none;overflow:hidden}
+.jr-lab .jr-drawing text{pointer-events:none}
+.jr-lab .jr-hit,.jr-lab .jr-particle,.jr-lab .jr-arc{cursor:pointer}
+.jr-lab .jr-arc,.jr-lab .jr-particle{transition:opacity .2s,stroke-width .2s}
+.jr-lab .jr-arc:hover{stroke-width:44px}
+.jr-lab .jr-title+.jr-drawing+.jr-pair{margin-top:5px}
+.jr-lab .jr-separator{margin:16px 0;border-top:1px solid var(--line)}
+.jr-lab .jr-ui b,.jr-lab .jr-ui label,.jr-lab .jr-context{font-weight:640}
+.jr-lab .jr-caption,.jr-lab .jr-thermal-status{font-size:.93rem;line-height:1.45;font-weight:590;color:#24486c}
+.jr-lab .jr-thermal-status{text-align:center;padding:5px 0 1px 0}
+.jr-lab .jr-ok{color:#026c58}
+.jr-lab .jr-note{padding:12px 14px;border-radius:12px;color:#20486f;background:#f0f7fd;font-size:.94rem;line-height:1.48;margin-top:13px}
+.jr-lab .jr-note strong{font-size:1rem;display:block;margin-bottom:4px}
+.jr-lab .jr-detail{margin-top:7px}
+.jr-lab .jr-gases,.jr-lab .jr-sequence{display:grid;gap:7px;margin-top:9px}
+.jr-lab .jr-gas{display:grid;text-align:left;grid-template-columns:27px 1fr auto minmax(78px,auto);column-gap:10px;color:var(--jr-color);padding:11px 12px;font-variant-numeric:tabular-nums}
+.jr-lab .jr-gas strong{text-align:right}
+.jr-lab .jr-gas small{color:#536881;font-size:.84em;font-weight:550}
+.jr-lab .jr-gas[aria-pressed=true],.jr-lab .jr-gas:hover:not(:disabled){border-color:var(--jr-color);color:var(--jr-color);background:color-mix(in srgb,var(--jr-color) 6%,white)}
+.jr-lab .jr-mark{height:22px;position:relative;display:block}
+.jr-lab .jr-mark:before,.jr-lab .jr-mark:after{content:'';width:15px;height:15px;border-radius:50%;position:absolute;top:3px;left:0;background:radial-gradient(circle at 37% 30%,white,var(--jr-color) 49%,#093486);box-shadow:0 1px 3px #1635521c}
+.jr-lab .jr-mark:after{left:10px}
+.jr-lab .jr-mark-1:before,.jr-lab .jr-mark-1:after{background:radial-gradient(circle at 37% 30%,white,#fa5c6e 40%,#b1213d)}
+.jr-lab .jr-mark-2:before{transform:translateX(4px) rotate(45deg);border-radius:3px;background:linear-gradient(135deg,#ffc461,#ef940d)}
+.jr-lab .jr-mark-2:after{display:none}
+.jr-lab .jr-context{margin-bottom:12px}
+.jr-lab .jr-sequence button{justify-content:flex-start;text-align:left;gap:11px;min-height:38px;padding-block:7px}
+.jr-lab .jr-transport{margin-top:6px}
+.jr-lab .jr-transport input{width:100%;min-width:0;accent-color:#1466c3;cursor:pointer;height:30px}
+.jr-lab .jr-airchoice{margin-bottom:14px}
+.jr-lab #jr-bath,.jr-lab #jr-practice,.jr-lab .jr-scale{margin:16px 0}
+.jr-lab .jr-scale{padding-top:13px;border-top:1px solid #dae6f0}
+.jr-lab .jr-scale .jr-pair{margin-top:8px}
+.jr-lab .jr-input{font-weight:650;margin:8px 0}
+.jr-lab .jr-input input{border:1px solid #9dbcd9;border-radius:10px;text-align:center;padding:7px;min-width:0;font-size:1.1rem;width:35%;height:44px}
+.jr-lab #jr-reply{font-weight:600;color:#0c6b62;margin:6px 0}
+.jr-lab #jr-probe{cursor:grab;touch-action:none}
+.jr-lab #jr-probe.jr-move{cursor:grabbing}
+.jr-lab .jr-selected .jr-select{stroke:#2782e6;fill-opacity:.68}
+.jr-lab .jr-beaker:is(:hover,:focus-visible) .jr-select{stroke:#1071d6;stroke-width:4;fill-opacity:.78}
+.jr-lab .jr-beaker:focus-visible{outline:none}
+@keyframes jr-flare{0%,100%{transform:skewX(4deg) scaleY(.96)}38%{transform:skewX(-3deg) scaleY(1.09)}73%{transform:skewX(1deg) scaleY(.93)}}
+@keyframes jr-bob{50%{transform:translateY(-4px)}}
+@keyframes jr-steam{0%{transform:translateY(7px);opacity:.05}45%{opacity:.8}100%{transform:translate(8px,-29px);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .jr-lab .jr-flame{animation:jr-flare .55s linear infinite}
+ .jr-lab .jr-freeze .jr-flame{animation-play-state:paused}
+ .jr-lab .jr-float{animation:jr-bob 2.7s ease-in-out infinite}
+ .jr-lab .jr-vapour{animation:jr-steam 2.1s ease-in-out infinite}
+}
+@media(max-width:970px){
+ .jr-lab .jr-tabs button{flex:1;padding-inline:6px}
+ .jr-lab .jr-sequence{grid-template-columns:1fr 1fr}
+ .jr-lab .jr-gas{grid-template-columns:30px 1fr auto minmax(90px,auto)}
+}
+@media(max-width:600px){
+ .jr-lab .expGrid{row-gap:12px}
+ .jr-lab .jr-title{font-size:.89rem;padding-right:35px;gap:4px;min-height:34px;padding-left:0}
+ .jr-lab .jr-title .jr-btn{font-size:.79rem;padding:6px;min-height:32px}
+ .jr-lab .jr-tabs{gap:5px}
+ .jr-lab .jr-tabs button{font-size:.85rem;line-height:1.22;padding:8px 4px;align-self:stretch}
+ .jr-lab .jr-tabs span{display:none}
+ .jr-lab .jr-pair{gap:6px}
+ .jr-lab .jr-pair button{font-size:.87rem;padding-inline:6px}
+ .jr-lab .jr-gas{grid-template-columns:24px 1fr auto minmax(65px,auto);font-size:.9rem;gap:6px;padding:10px 7px}
+ .jr-lab .jr-gas small{display:block}
+ .jr-lab .jr-sequence button{font-size:.83rem;padding-inline:6px;gap:5px}
+ .jr-lab .jr-thermal-status,.jr-lab .jr-caption{font-size:.85rem}
+ .jr-lab .instruments:has(#jr-reading)>div{flex:1 0 0;padding:7px 2px}
+ .jr-lab .instruments:has(#jr-reading) span{font-size:.75rem}
+ .jr-lab .jr-scale .jr-pair button{white-space:normal}
+ .jr-lab .jr-sequence span{height:21px;width:21px}
+}
+/* All three amount bars share a fixed 1 000 mL scale. */
+.jr-lab .jr-gas{position:relative;overflow:hidden}
+.jr-lab .jr-gas:after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--jr-volume,0%);background:var(--jr-color);opacity:.72;transition:width .32s ease-out;border-radius:0 3px 3px 0}
+.jr-lab .jr-beaker:focus:not(:focus-visible){outline:none}
+.jr-lab .jr-drawing{touch-action:pan-y}
+.jr-lab .jr-drawing:has(#jr-probe){touch-action:auto}
+.jr-lab .jr-thermal-status{min-height:28px}
+.jr-lab .jr-beaker:focus-visible .jr-select{stroke-dasharray:8 4;stroke-width:5px}
+@media(max-width:600px){
+ .jr-lab #jr-loupe text{font-size:31px}
+ .jr-lab #jr-loupe .jr-detail-value{font-size:35px}
+ .jr-lab .jr-cup-label{font-size:35px}
+ .jr-lab #jr-probe text{font-size:25px}
+ .jr-lab #jr-unit,.jr-lab #jr-focus{font-size:30px}
+ .jr-lab #jr-assembly text{font-size:31px}
+ .jr-lab #jr-assembly #jr-fifth text{font-size:36px}
+ .jr-lab #jr-arrow text{font-size:27px}
+ .jr-lab #jr-typeA,.jr-lab #jr-typeA+text{font-size:31px}
+ .jr-lab .jr-title{font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .jr-lab .jr-gas:after,.jr-lab .jr-arc,.jr-lab .jr-particle{transition:none}
+}
