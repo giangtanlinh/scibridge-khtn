@@ -58,8 +58,8 @@
 .quickAnswer{margin-top:13px;font-size:.975rem;display:flex;gap:8px;align-items:baseline}.quickAnswer strong{color:#04694f}
 .slideModel{text-align:center}.miniLab{width:100%;display:block;padding:8px;border-radius:16px;background:#f6faff}.miniLab svg{width:100%;max-height:215px}.modelName{justify-content:center;margin:14px 0}
 .sourcePanel,.labSource{margin-top:20px;color:#4f657d;border-radius:13px;padding:15px 18px;font-size:.94rem;border:1px solid var(--line);background:#fff}
-.sourcePanel summary,.labSource summary{color:#244974}.sourcePanel p,.webSources{margin-top:10px}
-.webSources{display:grid;gap:7px}.webSources a,.qFoot a{color:#115cb2;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.sourcePanel summary,.labSource summary{color:#244974}.sourcePanel p{margin-top:10px}
+.referenceTitles{margin:10px 0 0;padding-inline-start:1.3em;color:var(--sub);overflow-wrap:anywhere}
 .voiceBar{margin-bottom:14px;gap:12px;background:#eaf4ff;border-radius:15px;color:#1259bf;padding:13px 17px;flex-wrap:wrap}
 .voiceBar>div{flex-wrap:wrap;gap:8px}.voiceBar .secondary{background:white;min-height:40px;padding:7px 13px;font-size:.9rem}
 .soundButton{justify-content:center;gap:6px;min-height:39px;padding:8px 12px;flex:none;border-radius:10px;font-size:.9rem;line-height:1.4}
@@ -69,8 +69,8 @@
 .wrow:has(.sounding){background:#f1f9ff}
 .pairPop{margin:31px 0 10px}.pairPop>div{font-weight:670;font-size:1.45rem;padding:19px 15px;color:var(--blue);border-radius:14px;background:#f4f8ff}
 .pairPop>div+div{margin-top:9px;background:#f0fcf7;color:#086752}
-.voiceHelp .link{margin-top:16px}.voiceHelp{padding:12px}
-.quizKind{margin-top:-3px}.qFoot{font-size:.875rem;font-weight:540;margin-top:12px;color:#37597b}.qFoot a{display:inline}
+.voiceHelp{padding:12px}
+.quizKind{margin-top:-3px}.qFoot{font-size:.875rem;font-weight:540;margin-top:12px;color:#37597b}
 .answerVoices{margin-top:14px}.hearLine{flex-wrap:wrap;margin-bottom:20px}.hearLine summary{color:var(--sub);font-size:.91rem}
 .qVars{flex-wrap:wrap;justify-content:center;padding:10px 12px;font-size:.9rem}
 .qVars span{background:#fff;color:#274970;border:1px solid #dceafa;padding:5px 10px;border-radius:8px}

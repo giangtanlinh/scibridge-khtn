@@ -15,15 +15,19 @@ function credits(){
  </section>
  <div class="footLinks"><span>SciBridge · ${T('Khoa học tự nhiên 6–9','Natural Science 6–9')}</span>${button('about',T('Học liệu và hướng dẫn','Sources and help'),'link')}</div>`
 }
+function referenceTitles(l){
+ if(!l?.refs?.length)return '';
+ return `<h3>${T('Tài liệu tham khảo','References')} · ${level(l.g)} · ${lessonNum(l)}</h3>
+ <ul class="referenceTitles">${l.refs.map(([title])=>`<li>${esc(title)}</li>`).join('')}</ul>`
+}
 function citations(l){
- const resources=l.refs.map(([title,url])=>`<a href="${esc(url)}" rel="noopener noreferrer" target="_blank">${esc(title)}</a>`).join('');
  const worksheet=l.id==='7-1'
   ? T('Phần bài tập trong Natural Sciences 7 bắt đầu từ Bài 2. Bài 1 sử dụng sách giáo khoa và tài liệu bổ trợ.','The worksheets in Natural Sciences 7 start with Lesson 2. Lesson 1 uses the textbook and supplementary sources.')
   : `${T('Bài tập tham khảo phần','Practice draws on')} <span lang="en">B. WORKSHEET · Natural Sciences ${l.g} · Lesson ${l.n}</span>.`;
  return `<details class="sourcePanel"><summary>${T('Nguồn học liệu và câu hỏi','Lesson and practice sources')}</summary>
  <p>${T('SGK Khoa học tự nhiên','Natural Science textbook')} ${l.g} · <span lang="vi">Kết nối tri thức với cuộc sống</span> · ${T('trang','page')} ${l.p} · ${lessonNum(l)}</p>
  ${l.id==='7-1'?'':`<p>${guideCitation(l.g)}</p>`}
- <p>${worksheet}</p><div class="webSources">${resources}</div></details>`
+ <p>${worksheet}</p></details>`
 }
 let slide=0,quickChoice=null,displayAll=false;
 function slides(l){
@@ -61,9 +65,10 @@ function learnAction(a,v){
  refreshArea()
 }
 const typeName=k=>T(...({mc:['Chọn một đáp án','Choose one answer'],tf:['Đúng hay sai?','True or false?'],match:['Chọn khái niệm phù hợp','Identify the concept'],word:['Dịch thuật ngữ','Translate the term'],gap:['Điền vào chỗ trống','Fill in the gap'],complete:['Chọn phần còn thiếu','Complete the statement'],listen:['Nghe và chọn','Listen and choose'],model:['Đọc mô hình','Read the model']})[k]);
-const sourceText=q=>({text:'SGK KHTN '+q.l.g+' · '+lessonNum(q.l),sheet:'Natural Sciences '+q.l.g+' · B. WORKSHEET · '+lessonNum(q.l),web:T('Tham khảo trực tuyến','Web reference'),lab:T('Mô phỏng trong bài','Lesson model'),vocab:T('Từ vựng trong bài','Lesson vocabulary')})[q.src];
+const sourceText=q=>({text:'SGK KHTN '+q.l.g+' · '+lessonNum(q.l),sheet:'Natural Sciences '+q.l.g+' · B. WORKSHEET · '+lessonNum(q.l),lab:T('Mô phỏng trong bài','Lesson model'),vocab:T('Từ vựng trong bài','Lesson vocabulary')})[q.src];
 function qSource(q){
- return `<div class="qFoot">${q.src==='web'?q.l.refs.map(([title,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a>`).join(' · '):sourceText(q)}</div>`
+ const label=sourceText(q);
+ return label?`<div class="qFoot">${esc(label)}</div>`:''
 }
 // A model question may predate an added control. Keep its original settings
 // and supply the default only for the new, trailing controls.
@@ -115,10 +120,9 @@ function playList(side,el){
 }
 function voiceHelp(raw,side){
  const m=$('#modal');
- const msg=side?T('Thiết bị chưa có giọng đọc tiếng Anh.','No English voice was found.'):T('Chưa tìm thấy giọng tiếng Việt. Hãy bật giọng vi-VN trên thiết bị hoặc mở từ này trong Google Dịch để nghe.','No Vietnamese voice found. Enable vi-VN on this device or listen in Google Translate.');
- const link=`<a class="link" target="_blank" rel="noopener noreferrer" href="https://translate.google.com/?sl=${sublang(side)}&amp;tl=${sublang(1-side)}&amp;text=${esc(encodeURIComponent(raw))}&amp;op=translate">${ico('audio',18)}${T('Nghe với Google Dịch','Listen in Google Translate')}</a>`;
+ const msg=side?T('Hãy bật giọng đọc tiếng Anh trên thiết bị rồi thử lại.','Enable an English voice on your device and try again.'):T('Hãy bật giọng đọc tiếng Việt (vi-VN) trên thiết bị rồi thử lại.','Enable a Vietnamese voice (vi-VN) on your device and try again.');
  stopVoice();
- const box=`<div class="voiceHelp"><h3>${esc(raw)}</h3><p>${msg}</p>${link}</div>`;
+ const box=`<div class="voiceHelp"><h3>${esc(raw)}</h3><p>${msg}</p></div>`;
  if(!m.open)modal(box);else{$('.voiceHelp',m)?.remove();m.insertAdjacentHTML('beforeend',box)}
 }
 
