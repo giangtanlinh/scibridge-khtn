@@ -1,13 +1,29 @@
 'use strict';
 Object.assign(paths,{phone:'M6 3h3l2 5-2.5 2a14 14 0 0 0 5.5 5.5l2-2.5 5 2v3c0 2-1 3-3 3A17 17 0 0 1 3 6c0-2 1-3 3-3Z',mail:'M3 5h18v14H3ZM3 6l9 7 9-7',school:'M2 9l10-6 10 6-10 6ZM6 12v6q6 5 12 0v-6M22 9v8',stop:'M6 6h12v12H6Z',play:'M6 4l14 8-14 8Z'});
+function guideCitation(g='6–9'){
+ return T(
+  `Bộ Giáo dục và Đào tạo (2026). <cite>Tài liệu hướng dẫn triển khai dạy học cấp trung học cơ sở bằng tiếng Anh – Môn Khoa học tự nhiên ${g}</cite>. Bản hoàn thiện sau thẩm định.`,
+  `Ministry of Education and Training, Viet Nam (2026). <cite>Guidelines for Teaching Natural Science in English at Lower Secondary Level, ${g==='6–9'?'Grades':'Grade'} ${g}</cite>. Edition finalised after review.`
+ )
+}
 function credits(){
  return `<div class="byline"><div class="author"><div class="orb">${ico('school',33)}</div><div><small>${T('Xây dựng bởi','Created by')}</small><strong>${T('Thầy Giang Tấn Linh','Giang Tấn Linh')}</strong><span>${T('Giáo viên Trường THCS Trần Huỳnh, Bạc Liêu','Teacher at Trần Huỳnh Secondary School, Bạc Liêu')}</span></div></div>
  <div class="reach"><a href="mailto:linhtangiang@gmail.com">${ico('mail',22)}<span><small>Email</small>linhtangiang@gmail.com</span></a><a href="tel:0396115155">${ico('phone',22)}<span><small>${T('Điện thoại','Phone')}</small>0396115155</span></a></div></div>
+ <section class="sourceNote" id="nguon-hoc-lieu" aria-labelledby="sourceTitle">
+ <h2 id="sourceTitle">${ico('book',21)}${T('Nguồn học liệu','Learning resources')}</h2>
+ <p>${T('Học liệu song ngữ trên SciBridge được biên soạn dựa trên bộ tài liệu hướng dẫn dạy học môn Khoa học tự nhiên lớp 6–9 bằng tiếng Anh của Bộ Giáo dục và Đào tạo (bản hoàn thiện sau thẩm định, 2026).','SciBridge’s bilingual resources draw on the 2026 guides to teaching Natural Science in English for Grades 6–9 from Viet Nam’s Ministry of Education and Training. This edition was finalised after review.')}</p>
+ </section>
  <div class="footLinks"><span>SciBridge · ${T('Khoa học tự nhiên 6–9','Natural Science 6–9')}</span>${button('about',T('Học liệu và hướng dẫn','Sources and help'),'link')}</div>`
 }
 function citations(l){
  const resources=l.refs.map(([title,url])=>`<a href="${esc(url)}" rel="noopener noreferrer" target="_blank">${esc(title)}</a>`).join('');
- return `<details class="sourcePanel"><summary>${T('Nguồn học liệu và câu hỏi','Lesson and practice sources')}</summary><p>SGK Khoa học tự nhiên ${l.g} · Kết nối tri thức với cuộc sống · ${T('trang','page')} ${l.p} · ${lessonNum(l)}</p><p>${l.id==='7-1'?T('Tài liệu Natural Sciences 7 bắt đầu phần bài tập từ Bài 2. Bài này sử dụng SGK và tài liệu bổ trợ.','The worksheets in Natural Sciences 7 start with Lesson 2. This lesson uses the textbook and supplementary sources.'):T('Bài tập biên soạn từ','Practice adapted from')+' Natural Sciences '+l.g+' · Lesson '+l.n+' · B. WORKSHEET'}</p><div class="webSources">${resources}</div></details>`
+ const worksheet=l.id==='7-1'
+  ? T('Phần bài tập trong Natural Sciences 7 bắt đầu từ Bài 2. Bài 1 sử dụng sách giáo khoa và tài liệu bổ trợ.','The worksheets in Natural Sciences 7 start with Lesson 2. Lesson 1 uses the textbook and supplementary sources.')
+  : `${T('Bài tập tham khảo phần','Practice draws on')} <span lang="en">B. WORKSHEET · Natural Sciences ${l.g} · Lesson ${l.n}</span>.`;
+ return `<details class="sourcePanel"><summary>${T('Nguồn học liệu và câu hỏi','Lesson and practice sources')}</summary>
+ <p>${T('SGK Khoa học tự nhiên','Natural Science textbook')} ${l.g} · <span lang="vi">Kết nối tri thức với cuộc sống</span> · ${T('trang','page')} ${l.p} · ${lessonNum(l)}</p>
+ ${l.id==='7-1'?'':`<p>${guideCitation(l.g)}</p>`}
+ <p>${worksheet}</p><div class="webSources">${resources}</div></details>`
 }
 let slide=0,quickChoice=null,displayAll=false;
 function slides(l){

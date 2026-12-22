@@ -64,8 +64,10 @@ function progressView(){
 }
 function about(){
  modal(`<h2>SciBridge</h2><p>${T('Chọn lớp, lọc theo chương hoặc gõ từ khoá có dấu hay không dấu. Dùng VI / EN để đổi ngôn ngữ chính. Trong bài học, bật Song ngữ để xem hai bản dịch theo từng ý. Chạm vào ảnh đại diện để xem tiến độ.','Choose a grade, filter by chapter or search with or without accents. Use VI / EN to change the main language. Turn on Bilingual to compare translations. Open your avatar to see your progress.')}</p>
- <h3>${T('Nguồn học liệu','Learning resources')}</h3><p>${T('Nội dung ôn tập theo Chương trình GDPT 2018. Tên bài, thứ tự, số trang và hình trong bài dựa trên SGK Khoa học tự nhiên 6, 7, 8, 9, bộ Kết nối tri thức với cuộc sống, NXB Giáo dục Việt Nam.','Review material follows the 2018 General Education Programme. Lesson order, page references and figures follow Natural Science 6–9, Connecting Knowledge with Life, Vietnam Education Publishing House.')}</p>
- <p>${T('Thuật ngữ đối chiếu với bộ tài liệu hướng dẫn dạy học bằng tiếng Anh Natural Sciences 6–9 (2026). Phần tóm tắt, bản dịch và bài luyện tập được biên soạn cho hoạt động tự học. Hình bìa bài học có sử dụng AI để minh hoạ.','Terminology draws on the 2026 Natural Sciences 6–9 English-medium teaching resources. Summaries, translations and questions were prepared for self-study. Lesson covers include AI illustrations.')}</p>
+ <h3>${T('Nguồn học liệu','Learning resources')}</h3><p>${guideCitation()}</p>
+ <p>${T('SciBridge sử dụng bộ tài liệu này (Natural Sciences 6–9) để đối chiếu thuật ngữ và biên soạn bài tập song ngữ. Nội dung ôn tập bám sát Chương trình GDPT 2018. Tên bài, thứ tự, số trang và hình trong bài dựa trên SGK Khoa học tự nhiên 6, 7, 8, 9, bộ Kết nối tri thức với cuộc sống, NXB Giáo dục Việt Nam.','SciBridge uses these guides (Natural Sciences 6–9) to check terminology and develop bilingual exercises. Review material follows the 2018 General Education Programme. Lesson titles, sequence, page references and figures follow Natural Science 6–9, Connecting Knowledge with Life, Vietnam Education Publishing House.')}</p>
+ <h3>${T('Nội dung do SciBridge biên soạn','Materials created by SciBridge')}</h3>
+ <p>${T('Tác giả biên soạn phần tóm tắt, bản dịch và câu hỏi luyện tập để học sinh tự học. Hình bìa bài học có sử dụng AI để minh hoạ.','The author prepared summaries, translations and practice questions for independent study. Lesson covers include AI illustrations.')}</p>
  <p>${T('Bài luyện tập được biên soạn từ phần B. WORKSHEET, SGK và tài liệu tham khảo trực tuyến ghi ở từng bài. Tài liệu lớp 7 bắt đầu từ Bài 2. Mô hình tự xây dựng, lấy cảm hứng từ cách khám phá của PhET, có số liệu minh hoạ và không thay thế thí nghiệm có giáo viên hướng dẫn.','Practice draws on B. WORKSHEET, textbooks and linked sources. The Grade 7 worksheets start at Lesson 2. These custom models are inspired by PhET. Illustrative data do not replace teacher-supervised experiments.')}</p><p><a class="link" href="https://phet.colorado.edu/vi/" rel="noopener noreferrer" target="_blank">PhET Interactive Simulations</a></p>
  <h3>${T('Nghe và tự kiểm tra','Listen and practise')}</h3><p>${T('Nút loa dùng giọng đọc trên thiết bị. Có âm thanh tổng hợp dự phòng cho tên bài và từ vựng tiếng Anh. Dùng nút VI để nghe tiếng Việt. Nếu thiết bị thiếu giọng vi-VN, có thể chọn nghe qua Google Dịch. Mỗi câu đúng được một điểm. Kết quả và bài đã lưu chỉ nằm trên trình duyệt đang dùng.','The speaker uses your device voices. English titles and terms have backup synthesised audio. Use VI for Vietnamese. Google Translate is an optional alternative if vi-VN is unavailable. Each correct answer earns one point. Results and bookmarks stay in this browser.')}</p>`)
 }
@@ -105,6 +107,7 @@ function route(){
  }
  put('grade',grade);lastHash=location.hash||rootRoute();
  render();window.scrollTo(0,fromLesson&&!here?(positions.get(lastHash)??0):0)
+ if(name==='nguon-hoc-lieu')$('#nguon-hoc-lieu').scrollIntoView({block:'center'})
 }
 function selectGrade(g){
  const y=scrollY;grade=g;put('grade',grade);chapter='';query='';selectedLesson='';pageLimit=24;vocabOnly=false;

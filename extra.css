@@ -15,6 +15,10 @@
 .reach a svg{color:#96f5e1}
 .reach a:hover,.reach a:focus-visible{background:#ffffff21}
 .footLinks{padding:19px 2px;gap:12px;flex-wrap:wrap}
+.sourceNote{margin:22px 2px 0;padding-bottom:18px;border-bottom:1px solid var(--line);font-size:1rem;line-height:1.62;color:#425872}
+.sourceNote h2{display:flex;align-items:center;gap:9px;margin-bottom:6px;font-size:1.07rem;font-weight:700;color:var(--navy)}
+.sourceNote .icon{color:var(--blue)}
+.sourceNote p{text-wrap:pretty}
 .slideTag,.modelName,.voiceBar span,.labFinding>strong,.deckLink,.quickBox h3{font-weight:685}
 .deck.panel{overflow:hidden;padding:0}
 .slideMenu,.slideBottom{padding:18px 27px}
