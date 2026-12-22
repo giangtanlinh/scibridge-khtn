@@ -10,7 +10,7 @@ function studyView(l){
  if(pane==='learn')content=slides(l)+bookReading(l);
  else if(pane==='vocab')content=flash?flashView():`<div class="toolbar"><h2>${l.vocab.length} ${T('từ và cụm từ','words and phrases')}</h2>${button('flash',ico('files')+T('Thẻ ghi nhớ','Flashcards'),'secondary')}</div>${voiceBar()}${wordTable(collectWords(),false)}
  <div class="actions end">${button('pane',ico('practice')+T('Bắt đầu luyện tập','Start practice'),'primary','quiz')}</div>`;
- else if(pane==='quiz'){if(!test)test=fullTest(l);content=bookQuizNav(l)+quizView()}
+ else if(pane==='quiz'){if(!test)test=fullTest(l);content=quizView()}
  else content=labView(l.id);
  return `<div class="crumb"><a href="${esc(leaveFor||rootRoute())}">${ico('back',18)}${T('Quay lại','Back')}</a><span>${level()} · ${chapLabel(l)}</span></div>
  <div class="lessonHeading"><div><div class="eyebrow">${lessonNum(l)} <b>·</b> ${T('SGK trang ','Textbook p. ')}${l.p}</div>
@@ -59,22 +59,20 @@ function flashView(){
 }
 function practiceView(){
  const scope=inChapter();if(selectedLesson&&!scope.some(l=>l.id===selectedLesson))selectedLesson='';
- const chosen=selectedLesson?[byId[selectedLesson]]:scope,bookCount=chosen.filter(l=>l.reading).length*2;
- if(!bookCount&&roundType==='books')roundType='mixed';
+ const chosen=selectedLesson?[byId[selectedLesson]]:scope;
  const limit=chosen.reduce((n,l)=>n+l.quiz.filter(q=>inType(q,roundType)).length,0);
- const choices=[...new Set([...(roundType==='books'?[2]:[]),5,10,15,20,25,30,32,40,50,Math.min(limit,50)].filter(n=>n<=limit))].sort((a,b)=>a-b);
+ const choices=[...new Set([5,10,15,20,25,30,32,40,50,Math.min(limit,50)].filter(n=>n<=limit))].sort((a,b)=>a-b);
  if(!choices.includes(size))size=choices.at(-1);
  const select=(id,ops)=>`<div class="native"><select id="${id}">${ops}</select>${ico('down',16)}</div>`;
- return `<div class="pageTop"><h1>${T('Luyện tập','Practice')}</h1><p>${T('Mỗi bài có 32 câu cơ bản. Chọn “Luyện thêm” để chỉ làm các câu vận dụng và điền từ tiếng Anh bổ sung.','Each lesson has 32 core questions. Select Extra practice to focus on new application and English gap-fill questions.')}</p></div>${gradeBar(true)}
+ return `<div class="pageTop"><h1>${T('Luyện tập','Practice')}</h1><p>${T('Chọn bài học hoặc chương, rồi chọn số câu muốn làm. Em sẽ thấy đáp án và lời giải sau mỗi câu.','Choose a lesson or chapter and the number of questions. You’ll see the answer and explanation after each question.')}</p></div>${gradeBar(true)}
  <div class="panel setup">
  <div class="formfield"><span>${T('Chương','Chapter')}</span>${chapterSelect()}</div>
  <label class="formfield">${T('Bài học','Lesson')}${select('scope',`<option value="">${T('Tất cả bài học','All lessons')}</option>`+scope.map(l=>`<option value="${l.id}" ${l.id===selectedLesson?'selected':''}>${lessonNum(l)} · ${txt(l.title)}</option>`).join(''))}</label>
  <label class="formfield">${T('Số câu','Number of questions')}${select('size',choices.map(n=>`<option ${size===n?'selected':''}>${n}</option>`).join(''))}</label>
- <div class="formfield full"><span>${T('Nội dung','Question type')}</span><div class="actions">${[['mixed','Tổng hợp','Mixed'],['science','Kiến thức','Science'],['vocab','Từ vựng','Vocabulary'],...(bookCount?[['books','Luyện thêm · '+bookCount,'Extra practice · '+bookCount]]:[])].map(([k,v,e])=>button('type',T(v,e),'secondary '+(k===roundType?'selectedBtn':''),k,`aria-pressed="${k===roundType}"`)).join('')}</div></div>
- ${!bookCount?`<p class="bk-caption full">${T('Phạm vi này có các câu cơ bản. Chọn bài hoặc chương khác để xem phần luyện thêm.','Only core questions are available here. Choose another lesson or chapter for extra practice.')}</p>`:roundType==='books'?`<p class="bk-caption full">${T('SciBridge biên soạn theo bài học Kết nối tri thức, tham khảo Cambridge và Oxford. Xem nguồn sau khi trả lời.','Written by SciBridge for the Vietnamese lessons with Cambridge and Oxford references shown after each answer.')}</p>`:''}
+ <div class="formfield full"><span>${T('Nội dung','Question type')}</span><div class="actions">${[['mixed','Tổng hợp','Mixed'],['science','Kiến thức','Science'],['vocab','Từ vựng','Vocabulary']].map(([k,v,e])=>button('type',T(v,e),'secondary '+(k===roundType?'selectedBtn':''),k,`aria-pressed="${k===roundType}"`)).join('')}</div></div>
  <div class="spread full">${toggleParallel()}${button('start',ico('practice')+T('Bắt đầu','Start practice'),'primary')}</div></div>`
 }
-function inType(q,type){return type==='books'?!!q.extension:type==='mixed'||(type==='vocab')===(q.src==='vocab')}
+function inType(q,type){return type==='mixed'||(type==='vocab')===(q.src==='vocab')}
 function makeTest(lessons,amount,type){
  const all=lessons.flatMap(l=>l.quiz.map((q,pos)=>({...q,l,pos}))).filter(q=>inType(q,type));
  const sample=shuffle(all),seen=new Set(),pool=[],extra=[];
@@ -98,9 +96,9 @@ function finishTest(){
  const t=test;t.done=true;saveDraft();
  const score=points(t),total=t.items.length,one=t.lessons.length===1?t.lessons[0]:null;
  const scope=one?.title||(chapter!==''?t.lessons[0].ch:null);
- const attempt={grade,scope:t.type==='books'?['Luyện thêm','Extra practice'].map((s,i)=>s+(scope?' · '+scope[i]:'')):scope,correct:score,total};
+ const attempt={grade,scope,correct:score,total};
  put('sessions',[attempt,...stored('sessions',[])].slice(0,10));
- if(one&&!t.retryErrors&&t.type!=='books'){
+ if(one&&!t.retryErrors){
   const best=Math.max(records[one.id]?.best??0,Math.round(score*100/total));
   records[one.id]={best,score,total};put('scores',records)
  }
@@ -116,7 +114,7 @@ function quizView(){
  const q=t.items[t.i],answered=t.choices.length>t.i,choice=t.choices[t.i];
  return head+`<div class="panel quiz"><div class="spread quizCount"><span>${T('Câu ','Question ')}${t.i+1} / ${total}</span><strong>${T('Điểm','Score')} · ${score}/${total}</strong></div><progress max="${total}" value="${t.i+(answered?1:0)}"></progress>
  ${here?'':`<p class="origin">${level()} · ${lessonNum(q.l)} · ${txt(q.l.title)}</p>`}
- <div class="spread quizKind"><span>${q.extension?T('Luyện thêm','Extra practice')+' · ':''}${q.extension&&q.kind==='gap'?T('Điền từ tiếng Anh','English gap-fill'):typeName(q.kind)}</span>${here&&t.choices.length&&!t.retryErrors&&t.type!=='books'?button('restart',T('Làm lại từ đầu','Restart'),'link'):''}</div>
+ <div class="spread quizKind"><span>${q.extension&&q.kind==='gap'?T('Điền từ tiếng Anh','English gap-fill'):typeName(q.kind)}</span>${here&&t.choices.length&&!t.retryErrors?button('restart',T('Làm lại từ đầu','Restart'),'link'):''}</div>
  <h2>${q.extension&&q.kind==='gap'?'<span lang="en">'+txt(q.q)+'</span>':dual(q.q)}</h2>${qVisual(q,answered)}
  <div class="options">${q.order.map((n,i)=>button('answer',`<b>${'ABCD'[i]}</b><span>${dual(q.a[n])}</span>${answered&&(choice===n||n===0)?ico(n===0?'check':'close'):''}`,'option '+(answered?(n===0?'correct':choice===n?'wrong':''):''),n,answered?'disabled':'')).join('')}</div>
  <div aria-live="polite">${answered?`<div class="feedback ${choice===0?'correct':'wrong'}"><strong>${choice===0?T('Chính xác!','Correct!'):T('Chưa đúng. Đáp án đúng là ','Not quite. The correct answer is ')+('ABCD'[q.order.indexOf(0)])+'.'}</strong><p>${dual(q.why)}</p>${q.word?'<div class="answerVoices">'+soundButton(q.word[1],1)+soundButton(q.word[0],0)+'</div>':''}${qSource(q)}</div>
@@ -125,8 +123,7 @@ function quizView(){
 function studyAction(a,v,el){
  switch(a){
  case 'parallel':parallel=!parallel;put('parallel',parallel);render();break;
- case 'bookMode':switchBookMode(v);break;
- case 'pane':pane=v;flash=null;history.replaceState(null,'',lessonURL(here)+(v==='learn'?'':'/'+(v==='quiz'&&test?.type==='books'?'luyen-them':v)));lastHash=location.hash;refreshArea();break;
+ case 'pane':pane=v;flash=null;history.replaceState(null,'',lessonURL(here)+(v==='learn'?'':'/'+v));lastHash=location.hash;refreshArea();break;
  case 'slide':case 'term':case 'quick':case 'allIdeas':learnAction(a,v);break;
  case 'readSpeed':readSpeed=readSpeed<.85?.9:.75;put('readRate',readSpeed);render();break;
  case 'readList':playList(+v,el);break;
@@ -143,7 +140,7 @@ function studyAction(a,v,el){
  case 'flip':flash.flipped=true;render();break;
  case 'rate':{const key=flash.items[flash.i].key;if(v==='yes')known.add(key);else known.delete(key);put('known',[...known]);flash.i++;flash.flipped=false;render();break}
  case 'endFlash':flash=null;refreshArea();break;
- case 'type':roundType=v;if(v==='books')size=10;render();break;
+ case 'type':roundType=v;render();break;
  case 'start':test=makeTest(selectedLesson?[byId[selectedLesson]]:inChapter(),size,roundType);refreshArea();break;
  case 'stop':test=null;refreshArea();break;
  case 'answer':if(!test||test.done||test.choices.length>test.i)return;test.choices.push(+v);saveDraft();render();$('.feedback').scrollIntoView({block:'nearest',behavior:'smooth'});break;

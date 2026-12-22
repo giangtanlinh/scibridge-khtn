@@ -89,7 +89,7 @@ function orderQ(q){
  return q.kind==='tf'?(q.a[0][1]==='True'?[0,1]:[1,0]):shuffle(q.a.map((_,i)=>i))
 }
 function saveDraft(){
- const t=test;if(!here||!t||t.retryErrors||t.type==='books'||t.amount!==here.quiz.length)return;
+ const t=test;if(!here||!t||t.retryErrors||t.amount!==here.quiz.length)return;
  put('draft2:'+here.id,t.done?null:{i:t.i,ids:t.items.map(q=>q.pos),orders:t.items.map(q=>q.order),choices:t.choices})
 }
 function fullTest(l){

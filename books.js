@@ -80,7 +80,7 @@ function booksCatalogue(){
  <ol class="bk-list">${list.map(k=>{const b=readingBooks[k];return `<li lang="en"><cite>${esc(b.title)}</cite><br>${esc(b.author)} · ${esc(b.imprint)}</li>`}).join('')}</ol>`
 }
 function bookDescription(){
- return `<p class="bk-summary">${T('Phần luyện thêm do SciBridge biên soạn theo mục tiêu từng bài, có tham khảo sách Cambridge và Oxford về chủ đề và cách dùng thuật ngữ tiếng Anh. Số trang ghi theo bản in.','SciBridge wrote the extra practice for each lesson goal, consulting Cambridge and Oxford books for topics and scientific English. References use printed page numbers.')}</p>`
+ return `<p class="bk-summary">${T('SciBridge tham khảo sách Cambridge và Oxford khi biên soạn các bài đọc và câu hỏi luyện tập phù hợp với mục tiêu từng bài. Số trang được ghi theo bản in.','SciBridge consulted Cambridge and Oxford books when writing readings and practice questions for individual lesson goals. Page numbers refer to the printed editions.')}</p>`
 }
 function bookSearch(l,s){
  if(!l.reading)return false;
@@ -100,23 +100,6 @@ function bookReading(l){
  ${line(lang)}${parallel?line(1-lang):''}
  </div><div class="bk-notes">
  ${bookReferences(l)}
- ${button('bookMode',ico('practice',18)+T('Luyện 2 câu mới','Practise 2 new questions'),'primary','books')}
- <small>${T('Vận dụng và điền từ tiếng Anh','Application and English gap-fill')}</small>
+ ${button('pane',ico('practice',18)+T('Luyện tập','Practice'),'primary','quiz')}
  </div></section>`
-}
-function bookQuizNav(l){
- if(!l.reading)return '';
- const on=test?.type==='books';
- return `<div class="bk-switch">${[['mixed',T('Cả bài','Full lesson')+' · '+l.quiz.length],['books',T('Luyện thêm','Extra practice')+' · 2']].map(([k,label])=>{
-  const current=on===(k==='books');
-  return button('bookMode',label,current?'active':'',k,`aria-pressed="${current}" ${current?'disabled':''}`)
- }).join('')}<span>${on?T('Điểm luyện thêm được ghi riêng.','Extra practice is scored separately.'):T('Đã gồm 2 câu luyện thêm.','Includes both extra questions.')}</span></div>`
-}
-function switchBookMode(mode){
- if(!here?.reading)return;
- const on=mode==='books';
- test=on?makeTest([here],2,'books'):fullTest(here);
- pane='quiz';flash=null;
- history.replaceState(null,'',lessonURL(here)+(on?'/luyen-them':'/quiz'));
- lastHash=location.hash;refreshArea()
 }

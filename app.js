@@ -100,14 +100,14 @@ function route(){
  if(name==='bai'&&byId[arg]){
   if(!fromLesson)leaveFor=lastHash;
   here=byId[arg];grade=here.g;place='lesson';if(['lab','quiz','vocab'].includes(sub))pane=sub;
-  if(sub==='luyen-them'&&here.reading){pane='quiz';test=makeTest([here],2,'books')}
+  if(sub==='luyen-them'){pane='quiz';history.replaceState(null,'',lessonURL(here)+'/quiz')}
   viewed=[here.id,...viewed.filter(k=>k!==arg)].slice(0,195);put('viewed',viewed)
  }else{
   place=name==='tien-do'?'progress':menu.find(a=>a[4]===name)?.[0]||'lessons';
   if(grades.includes(g))grade=g;
   if(!fromLesson||!positions.has(location.hash||rootRoute())){query='';chapter='';selectedLesson='';vocabOnly=false;pageLimit=24}
   if(chapter!==''&&!inChapter().length)chapter='';
-  if(place==='practice'&&sub==='bo-sung'){chapter='';selectedLesson='';roundType='books';size=10}
+  if(place==='practice'&&sub==='bo-sung'){chapter='';selectedLesson='';roundType='mixed';history.replaceState(null,'','#luyen-tap/'+grade)}
  }
  put('grade',grade);lastHash=location.hash||rootRoute();
  render();window.scrollTo(0,fromLesson&&!here?(positions.get(lastHash)??0):0)
