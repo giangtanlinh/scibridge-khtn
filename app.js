@@ -42,7 +42,7 @@ function empty(ic,title,hint,cta=''){
 }
 function found(l,s){
  const key=fold(s); if(!key)return true;
- return fold([level(l.g),lessonNum(l),...l.title,...l.ch].join(' ')).includes(key)||l.vocab.some(v=>fold(v.join(' ')).includes(key))||fold('lop '+l.g+' bai '+l.n).includes(key)
+ return fold([level(l.g),lessonNum(l),...l.title,...l.ch].join(' ')).includes(key)||l.vocab.some(v=>fold(v.join(' ')).includes(key))||fold('lop '+l.g+' bai '+l.n).includes(key)||bookSearch(l,key)
 }
 function catalogue(){
  const saved=place==='saved',searching=query.trim()!==''&&!saved;
@@ -69,6 +69,7 @@ function about(){
  <h3>${T('Nội dung do SciBridge biên soạn','Materials created by SciBridge')}</h3>
  <p>${T('Tác giả biên soạn phần tóm tắt, bản dịch và câu hỏi luyện tập để học sinh tự học. Hình bìa bài học có sử dụng AI để minh hoạ.','The author prepared summaries, translations and practice questions for independent study. Lesson covers include AI illustrations.')}</p>
  <p>${T('Bài luyện tập được biên soạn từ phần B. WORKSHEET, SGK và tài liệu tham khảo. Phần bài tập lớp 7 bắt đầu từ Bài 2. Mô hình tự xây dựng, lấy cảm hứng từ cách khám phá của PhET, có số liệu minh hoạ và không thay thế thí nghiệm có giáo viên hướng dẫn.','Practice draws on B. WORKSHEET, textbooks and supplementary references. The Grade 7 worksheets start at Lesson 2. These custom models are inspired by PhET. Illustrative data do not replace teacher-supervised experiments.')}</p>
+ ${booksCatalogue()}
  ${referenceTitles(here)}
  <h3>${T('Nghe và tự kiểm tra','Listen and practise')}</h3><p>${T('Nút loa dùng giọng đọc trên thiết bị. Có âm thanh tổng hợp dự phòng cho tên bài và từ vựng tiếng Anh. Dùng nút VI để nghe tiếng Việt. Nếu chưa nghe được, hãy bật giọng đọc tiếng Việt (vi-VN) trên thiết bị. Mỗi câu đúng được một điểm. Kết quả và bài đã lưu chỉ nằm trên trình duyệt đang dùng.','The speaker uses your device voices. English titles and terms have backup synthesised audio. Use VI to listen in Vietnamese. If needed, enable a Vietnamese voice (vi-VN) on your device. Each correct answer earns one point. Results and bookmarks stay in this browser.')}</p>`)
 }
@@ -99,15 +100,18 @@ function route(){
  if(name==='bai'&&byId[arg]){
   if(!fromLesson)leaveFor=lastHash;
   here=byId[arg];grade=here.g;place='lesson';if(['lab','quiz','vocab'].includes(sub))pane=sub;
+  if(sub==='luyen-them'&&here.reading){pane='quiz';test=makeTest([here],2,'books')}
   viewed=[here.id,...viewed.filter(k=>k!==arg)].slice(0,195);put('viewed',viewed)
  }else{
   place=name==='tien-do'?'progress':menu.find(a=>a[4]===name)?.[0]||'lessons';
   if(grades.includes(g))grade=g;
   if(!fromLesson||!positions.has(location.hash||rootRoute())){query='';chapter='';selectedLesson='';vocabOnly=false;pageLimit=24}
-  if(chapter!==''&&!inChapter().length)chapter=''
+  if(chapter!==''&&!inChapter().length)chapter='';
+  if(place==='practice'&&sub==='bo-sung'){chapter='';selectedLesson='';roundType='books';size=10}
  }
  put('grade',grade);lastHash=location.hash||rootRoute();
  render();window.scrollTo(0,fromLesson&&!here?(positions.get(lastHash)??0):0)
+ if(sub==='doc-them'&&here?.reading)$('#doc-them').scrollIntoView({block:'center'});
  if(name==='nguon-hoc-lieu')$('#nguon-hoc-lieu').scrollIntoView({block:'center'})
 }
 function selectGrade(g){
@@ -167,7 +171,7 @@ window.addEventListener('pagehide',stopVoice);
 window.addEventListener('pagehide',animStop);
 history.scrollRestoration='manual';
 async function start(){
- try{const r=await fetch('lessons.json?v=2');if(!r.ok)throw Error();db=await r.json();byId=Object.fromEntries(db.map(l=>[l.id,l]))}
+ try{const r=await fetch('lessons.json?v=2');if(!r.ok)throw Error();db=await r.json();byId=Object.fromEntries(db.map(l=>[l.id,l]));attachReadings(byId)}
  catch{$('#main').innerHTML=`<div class="empty"><h2>${T('Chưa tải được bài học','Could not load the lessons')}</h2><a class="primary" href="">${T('Tải lại','Reload')}</a></div>`;return}
  window.addEventListener('hashchange',route);route()
 }

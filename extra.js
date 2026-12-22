@@ -12,6 +12,7 @@ function credits(){
  <section class="sourceNote" id="nguon-hoc-lieu" aria-labelledby="sourceTitle">
  <h2 id="sourceTitle">${ico('book',21)}${T('Nguồn học liệu','Learning resources')}</h2>
  <p>${T('Học liệu song ngữ trên SciBridge được biên soạn dựa trên bộ tài liệu hướng dẫn dạy học môn Khoa học tự nhiên lớp 6–9 bằng tiếng Anh của Bộ Giáo dục và Đào tạo (bản hoàn thiện sau thẩm định, 2026).','SciBridge’s bilingual resources draw on the 2026 guides to teaching Natural Science in English for Grades 6–9 from Viet Nam’s Ministry of Education and Training. This edition was finalised after review.')}</p>
+ ${bookDescription()}
  </section>
  <div class="footLinks"><span>SciBridge · ${T('Khoa học tự nhiên 6–9','Natural Science 6–9')}</span>${button('about',T('Học liệu và hướng dẫn','Sources and help'),'link')}</div>`
 }
@@ -27,7 +28,7 @@ function citations(l){
  return `<details class="sourcePanel"><summary>${T('Nguồn học liệu và câu hỏi','Lesson and practice sources')}</summary>
  <p>${T('SGK Khoa học tự nhiên','Natural Science textbook')} ${l.g} · <span lang="vi">Kết nối tri thức với cuộc sống</span> · ${T('trang','page')} ${l.p} · ${lessonNum(l)}</p>
  ${l.id==='7-1'?'':`<p>${guideCitation(l.g)}</p>`}
- <p>${worksheet}</p></details>`
+ <p>${worksheet}</p>${bookReferences(l,true)}</details>`
 }
 let slide=0,quickChoice=null,displayAll=false;
 function slides(l){
@@ -67,6 +68,7 @@ function learnAction(a,v){
 const typeName=k=>T(...({mc:['Chọn một đáp án','Choose one answer'],tf:['Đúng hay sai?','True or false?'],match:['Chọn khái niệm phù hợp','Identify the concept'],word:['Dịch thuật ngữ','Translate the term'],gap:['Điền vào chỗ trống','Fill in the gap'],complete:['Chọn phần còn thiếu','Complete the statement'],listen:['Nghe và chọn','Listen and choose'],model:['Đọc mô hình','Read the model']})[k]);
 const sourceText=q=>({text:'SGK KHTN '+q.l.g+' · '+lessonNum(q.l),sheet:'Natural Sciences '+q.l.g+' · B. WORKSHEET · '+lessonNum(q.l),lab:T('Mô phỏng trong bài','Lesson model'),vocab:T('Từ vựng trong bài','Lesson vocabulary')})[q.src];
 function qSource(q){
+ if(q.extension)return bookReferences(q.l)+(q.kind==='gap'?soundButton(q.l.reading.text[1],1,true):'');
  const label=sourceText(q);
  return label?`<div class="qFoot">${esc(label)}</div>`:''
 }
@@ -87,13 +89,16 @@ function orderQ(q){
  return q.kind==='tf'?(q.a[0][1]==='True'?[0,1]:[1,0]):shuffle(q.a.map((_,i)=>i))
 }
 function saveDraft(){
- const t=test;if(!here||!t||t.retryErrors||t.amount!==here.quiz.length)return;
+ const t=test;if(!here||!t||t.retryErrors||t.type==='books'||t.amount!==here.quiz.length)return;
  put('draft2:'+here.id,t.done?null:{i:t.i,ids:t.items.map(q=>q.pos),orders:t.items.map(q=>q.order),choices:t.choices})
 }
 function fullTest(l){
  let t=makeTest([l],l.quiz.length,'mixed'),v=stored('draft2:'+l.id,null);
- if(v&&v.ids?.length===l.quiz.length&&v.ids.every(x=>l.quiz[x])&&v.choices?.length>0&&v.i<l.quiz.length){
-  t.items=v.ids.map((pos,i)=>({...l.quiz[pos],pos,l,order:v.orders[i]}));t.i=v.i;t.choices=v.choices
+ // Append new questions after a saved round without shuffling any previous answers.
+ const count=v?.ids?.length;
+ if(count&&(count===l.quiz.length||count===l.reading?.base)&&v.orders?.length===count&&new Set(v.ids).size===count&&v.ids.every(x=>Number.isInteger(x)&&x>=0&&x<count)&&v.choices?.length>0&&v.i<count){
+  const kept=v.ids.map((pos,i)=>({...l.quiz[pos],pos,l,order:v.orders[i]}));
+  t.items=kept.concat(t.items.filter(q=>q.pos>=count));t.i=v.i;t.choices=v.choices
  }
  return t
 }
