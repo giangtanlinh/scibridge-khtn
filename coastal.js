@@ -112,7 +112,7 @@ function mount(root,store,probe){
   clouds.setAttribute('transform',`translate(${45*Math.sin(t*.012)} 0)`);
   sea.setAttribute('transform',`translate(${11*Math.sin(t*.3)} ${1.7*Math.sin(t*.5)})`)
  }
- function stop(){cancelAnimationFrame(raf);raf=last=0}
+ function stop(){STEM.caf(raf);raf=last=0}
  function tick(now){
   if(!root.isConnected||!s.running||!v||probe&&!root.closest('dialog[open]')){stop();return}
   if(!last||now-last>=28){
@@ -121,7 +121,7 @@ function mount(root,store,probe){
    s.angles=s.angles.map((a,i)=>(a+((s.mask>>i)&1)*d*11)%360);
    last=now;motion()
   }
-  raf=requestAnimationFrame(tick)
+  raf=STEM.raf(tick)
  }
  function paint(){
   grip.setAttribute('aria-valuenow',v);grip.setAttribute('aria-valuetext',speed(v));
@@ -139,7 +139,7 @@ function mount(root,store,probe){
    rotors[i].parentNode.style.opacity=on?1:.59
   });
   motion();
-  if(s.running&&v){if(!raf)raf=requestAnimationFrame(tick)}else stop();
+  if(s.running&&v){if(!raf)raf=STEM.raf(tick)}else stop();
   if(probe)return;
   play.textContent=s.running?T('Tạm dừng','Pause'):T('Chạy','Play');
   slow.setAttribute('aria-pressed',s.slow);

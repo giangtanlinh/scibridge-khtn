@@ -620,7 +620,7 @@ function mount(root,book){
   changes();draw(s,elapsed,finish())
  }
  function wake(){
-  if(!raf){prev=0;raf=requestAnimationFrame(frame)}
+  if(!raf){prev=0;raf=STEM.raf(frame)}
  }
  function frame(time){
   raf=0;
@@ -631,7 +631,7 @@ function mount(root,book){
    s.pos=limit(s.pos+dt/ms/(rateSlow?2.4:1));elapsed=s.pos*ms/1000;if(finish())motion=null
   }else if(s.pos===0||s.id==='circuit')elapsed+=dt/1000;
   if(time-paintAt>(motion||s.id==='circuit'?32:66)||!motion&&s.pos>0){paintAt=time;paint()}
-  if(motion||(!s.pos&&['beat','liquid','vessel','bend','gloss'].includes(equip(s.id))||s.id==='circuit'&&s.pos>0)&&!reduced.matches)raf=requestAnimationFrame(frame)
+  if(motion||(!s.pos&&['beat','liquid','vessel','bend','gloss'].includes(equip(s.id))||s.id==='circuit'&&s.pos>0)&&!reduced.matches)raf=STEM.raf(frame)
  }
  function rewind(clear=false){
   motion=null;s.pos=0;elapsed=0;drag=null;

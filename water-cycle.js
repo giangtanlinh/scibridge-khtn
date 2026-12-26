@@ -400,18 +400,18 @@ function setup(root,store,probe){
   $('.wc-equation',panel).textContent='m = '+kilo(energy)+' ÷ ('+num(L)+' kJ/kg) = '+kg(energy);
   insight.classList.toggle('wc-tracking',s.follow)
  }
- function stop(){cancelAnimationFrame(frame);frame=0;prev=0}
+ function stop(){STEM.caf(frame);frame=0;prev=0}
  function tick(now){
   if(!root.isConnected||s.paused||(probe&&!root.closest('dialog[open]'))){stop();return}
   if(!prev||now-prev>=30){
    const dt=prev?limit((now-prev)/1000,0,.09):0;
    prev=now;advance(s,dt);draw()
   }
-  frame=requestAnimationFrame(tick)
+  frame=STEM.raf(tick)
  }
  function paint(){
   prepare();renderUI();draw();
-  if(s.paused)stop();else if(!frame)frame=requestAnimationFrame(tick)
+  if(s.paused)stop();else if(!frame)frame=STEM.raf(tick)
  }
  function setEnergy(n){
   if(!Number.isFinite(n))return;

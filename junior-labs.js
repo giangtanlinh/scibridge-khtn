@@ -41,8 +41,8 @@ function mount(id,store,views){
   const dt=prev?Math.max(0,Math.min(.5,(t-prev)/1000)):0;prev=t;
   if(active.tick?.(dt))wake();else prev=0
  }
- function wake(){if(!frame)frame=requestAnimationFrame(tick)}
- function stop(){cancelAnimationFrame(frame);frame=prev=0;active?.stop?.()}
+ function wake(){if(!frame)frame=STEM.raf(tick)}
+ function stop(){STEM.caf(frame);frame=prev=0;active?.stop?.()}
  function show(i){
   stop();state.tab=i;
   $$('button',tabs).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));

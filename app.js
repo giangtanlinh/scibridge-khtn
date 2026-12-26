@@ -71,10 +71,12 @@ function about(){
  <p>${T('Bài luyện tập được biên soạn từ phần B. WORKSHEET, SGK và tài liệu tham khảo. Phần bài tập lớp 7 bắt đầu từ Bài 2. Mô hình tự xây dựng, lấy cảm hứng từ cách khám phá của PhET, có số liệu minh hoạ và không thay thế thí nghiệm có giáo viên hướng dẫn.','Practice draws on B. WORKSHEET, textbooks and supplementary references. The Grade 7 worksheets start at Lesson 2. These custom models are inspired by PhET. Illustrative data do not replace teacher-supervised experiments.')}</p>
  ${booksCatalogue()}
  ${referenceTitles(here)}
- <h3>${T('Nghe và tự kiểm tra','Listen and practise')}</h3><p>${T('Nút loa dùng giọng đọc trên thiết bị. Có âm thanh tổng hợp dự phòng cho tên bài và từ vựng tiếng Anh. Dùng nút VI để nghe tiếng Việt. Nếu chưa nghe được, hãy bật giọng đọc tiếng Việt (vi-VN) trên thiết bị. Mỗi câu đúng được một điểm. Kết quả và bài đã lưu chỉ nằm trên trình duyệt đang dùng.','The speaker uses your device voices. English titles and terms have backup synthesised audio. Use VI to listen in Vietnamese. If needed, enable a Vietnamese voice (vi-VN) on your device. Each correct answer earns one point. Results and bookmarks stay in this browser.')}</p>`)
+ <h3>${T('Nghe và tự kiểm tra','Listen and practise')}</h3><p>${T('Trong Từ vựng, EN phát giọng Anh–Anh, VI phát giọng miền Nam. Bấm 1× để nghe chậm. Phiên âm IPA ghi phần tên được đọc, không lặp lại kí hiệu đơn vị trong ngoặc. Tên bài dùng giọng có sẵn trên máy hoặc âm thanh dự phòng. Mỗi câu đúng được một điểm. Dữ liệu học tập được lưu trên trình duyệt này.','In Vocabulary, EN plays British English and VI plays Southern Vietnamese. Tap 1× to slow down. IPA covers the spoken term without repeating parenthesised symbols. Lesson titles use device or backup audio. Each correct answer earns one point. Your work is saved in this browser.')}</p>
+ <details><summary>${T('Nguồn phiên âm và âm thanh','Pronunciation and audio credits')}</summary><p>Misaki GB 0.9.4 · Kokoro-82M (bf_emma) · Apache 2.0. V-TTS (SF), letrggghieu/v-tts-onnx · CC BY-NC 2.0 · creativecommons.org/licenses/by-nc/2.0/ · V-TTS © 2024 · CC BY-NC 4.0 · creativecommons.org/licenses/by-nc/4.0/.</p><p>${T('Phiên âm được hiệu chỉnh theo ngữ cảnh. Âm thanh tổng hợp đã được điều chỉnh tốc độ, âm lượng và mã hoá MP3 cho mục đích giáo dục phi thương mại.','Contextual IPA edits and synthetic speech with adjusted rate, normalisation and MP3 encoding for non-commercial education.')}</p></details>`)
 }
-function renderResults(){$('#results').innerHTML=place==='labs'?labList():place==='words'?dictionary():catalogue()}
+function renderResults(){if(place==='words')stopVoice();$('#results').innerHTML=place==='labs'?labList():place==='words'?dictionary():catalogue()}
 function render(){
+ STEM.leave();
  animStop();stopVoice();document.documentElement.lang=sublang();
  document.title=(here?here.title[lang]:T('Khoa học tự nhiên','Natural Science'))+' · SciBridge';
  topBar();
@@ -86,7 +88,7 @@ function render(){
  if(place==='lesson')html=studyView(here);
  if(place==='words')html=flash?flashView():`<div class="pageTop"><h1>${T('Từ vựng song ngữ','Bilingual vocabulary')}</h1>${searchBox(T('Tìm từ tiếng Việt hoặc tiếng Anh...','Search English or Vietnamese terms...'))}</div>${gradeBar(true)}<section id="results">${dictionary()}</section>`;
  if(place==='practice')html=test?`<div class="wideTest">${quizView()}</div>`:practiceView();
- $('#main').innerHTML=html;if($('#lab'))drawLab()
+ $('#main').innerHTML=html;if($('#lab'))drawLab();if($('#stRoom'))STEM.install()
 }
 function refreshArea(){render();if(place==='lesson')$('.studyNav').scrollIntoView({block:'start'});else window.scrollTo(0,0)}
 const positions=new Map();
@@ -139,6 +141,7 @@ document.addEventListener('click',e=>{
  if(a==='save')return bookmark(v);
  if(a==='clear'){query='';pageLimit=24;render();$('#search')?.focus();return}
  if(a==='view'){layout=v;put('layout',layout);renderResults();return}
+ if(a==='audit')return STEM.report();
  if(a==='about')return about();
  studyAction(a,v,el)
 });

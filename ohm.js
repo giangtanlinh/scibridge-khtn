@@ -227,15 +227,15 @@
    // Motion conveys relative intensity only, not the drift speed of electrons.
    phase=(phase+dt*(62+190*Math.sqrt(m.amps/.6)))%spacing;
    (enlarged||main).move();
-   frame=requestAnimationFrame(animate)
+   frame=STEM.raf(animate)
   }
   function sync(values){
    s.values=values;m=model(...values);
    main.paint();main.move();
    if(!m.amps||s.freeze){
-    if(frame)cancelAnimationFrame(frame);
+    if(frame)STEM.caf(frame);
     frame=last=0
-   }else if(!frame)frame=requestAnimationFrame(animate);
+   }else if(!frame)frame=STEM.raf(animate);
    if(probe)return;
    $$('[data-act="switchLab"]',host).forEach((e,i)=>e.setAttribute('aria-pressed',String(i===m.k)));
    eq.innerHTML=formula(m);

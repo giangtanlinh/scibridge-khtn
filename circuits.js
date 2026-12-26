@@ -453,15 +453,15 @@
    if(!root.isConnected||(probe&&!root.closest('dialog[open]'))||!m.total||s.paused){last=0;return}
    if(last)elapsed+=Math.min(70,now-last)/1000;
    last=now;
-   (big||main).move();tick=requestAnimationFrame(animate)
+   (big||main).move();tick=STEM.raf(animate)
   }
   function sync(values){
    s.values=values;m=model(...values);
    main.paint();
    if(!m.total||s.paused){
-    if(tick)cancelAnimationFrame(tick);
+    if(tick)STEM.caf(tick);
     tick=last=0
-   }else if(!tick)tick=requestAnimationFrame(animate);
+   }else if(!tick)tick=STEM.raf(animate);
    if(probe)return;
    if(rows!==m.n){bank.innerHTML=choices(m);rows=m.n}
    mark(bank);

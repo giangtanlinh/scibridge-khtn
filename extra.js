@@ -58,7 +58,7 @@ function quickCheck(l,i){
 }
 function learnAction(a,v){
  if(a==='term'){
- const w=here.vocab[+v];return modal(`<div class="pairPop"><div lang="en">${txt(w,1)}${soundButton(w[1],1)}</div><div lang="vi">${txt(w,0)}${soundButton(w[0],0)}</div></div>`)
+ const w=here.vocab[+v];return modal(`<div class="pairPop"><div lang="en"><span class="ipaWord">${txt(w,1)}${ipaTag(w[1])}</span>${soundButton(w[1],1)}</div><div lang="vi">${txt(w,0)}${soundButton(w[0],0)}</div></div>`)
  }
  if(a==='quick'){quickChoice=+v;return render()}
  if(a==='allIdeas')displayAll=!displayAll;
@@ -79,7 +79,7 @@ function modelSettings(q){
  return q.vs.length===cs.length?q.vs:q.vs.concat(defaults(cs).slice(q.vs.length))
 }
 function qVisual(q,answered=false){
- if(q.kind==='listen')return `<div class="hearLine">${soundButton(q.word[q.voice],q.voice,true)}<details ${answered?'open':''}><summary>${T('Hiện từ nếu không nghe được','Show word if audio is unavailable')}</summary><b>${txt(q.word,q.voice)}</b></details></div>`;
+ if(q.kind==='listen')return `<div class="hearLine">${soundButton(q.word[q.voice],q.voice,true)}<details ${answered?'open':''}><summary>${T('Hiện từ nếu không nghe được','Show word if audio is unavailable')}</summary><b>${txt(q.word,q.voice)}</b>${q.voice?ipaTag(q.word[1]):''}</details></div>`;
  if(q.kind!=='model')return '';
  const lab=labs[q.l.id],settings=modelSettings(q).map((v,i)=>lab.controls[i].prompt?null:v);
  const obs=lab.compute(...settings);
@@ -107,22 +107,6 @@ function soundButton(t,k,large=false){
  return button('say',ico('audio',18)+(large?label:k?'EN':'VI'),'soundButton '+(k?'english':'viet'),t,`data-lang="${k}" aria-label="${label} · ${large?T('Từ cần nghe','Audio prompt'):esc(t)}" title="${label}"`)
 }
 let readSpeed=stored('readRate',.9);
-function voiceBar(){
- return `<div class="voiceBar"><span>${ico('audio',19)}${T('Nghe phát âm','Pronunciation')}</span><div>${button('readList',T('Đọc tiếng Việt','Listen in Vietnamese'),'secondary','0')+button('readList',T('Đọc tiếng Anh','Listen in English'),'secondary','1')+button('readSpeed',readSpeed<.85?'0.75×':'1×','secondary','',`aria-label="${T('Đổi tốc độ đọc','Change speech speed')}"`)}</div></div>`
-}
-function playList(side,el){
- if(el.classList.contains('reading')){stopVoice();return}
- stopVoice(); const bs=$$('.wrow [data-lang="'+side+'"]');
- if(!bs.length)return;
- let i=0;
- const run=()=>{
-  if(i>=bs.length||!bs[i].isConnected){stopVoice();return}
-  const b=bs[i++];say(b,()=>{if(el.classList.contains('reading'))run()});
-  if(!speaking)return;
-  el.classList.add('reading');el.dataset.old=side?T('Đọc tiếng Anh','Listen in English'):T('Đọc tiếng Việt','Listen in Vietnamese');
-  el.textContent=T('Dừng','Stop')+' · '+i+'/'+bs.length
- };run()
-}
 function voiceHelp(raw,side){
  const m=$('#modal');
  const msg=side?T('Hãy bật giọng đọc tiếng Anh trên thiết bị rồi thử lại.','Enable an English voice on your device and try again.'):T('Hãy bật giọng đọc tiếng Việt (vi-VN) trên thiết bị rồi thử lại.','Enable a Vietnamese voice (vi-VN) on your device and try again.');
@@ -134,15 +118,15 @@ function voiceHelp(raw,side){
 
 function labList(){
  const key=fold(query);
- const group=inChapter().filter(l=>!key||found(l,query)||fold(labs[l.id].title.join(' ')).includes(key));
+ const group=inChapter().filter(l=>!key||found(l,query)||fold(labs[l.id].title.join(' ')+' '+(STEM.hub[l.id]||[]).map(k=>STEM.bank[k].title).join(' ')).includes(key));
  return `<div class="toolbar"><h2>${T('Hoạt động tương tác','Interactive activities')} <span class="count">${group.length}</span></h2><div class="filters">${chapterSelect()}</div></div>${!group.length?empty('lab',T('Chưa có kết quả','No results'),T('Đổi từ khoá hoặc thử chương khác.','Try another term or chapter.'),button('resetWords',T('Xem tất cả','Show all'),'secondary')):`<div class="gallery">${group.slice(0,pageLimit).map(l=>{
   const a=labs[l.id],r=a.compute(...defaults(a.controls));
-  const g=graphFrame(l.id,r);
-  return `<article><a href="${lessonURL(l)}/lab"><div class="gScene">${g}</div><div class="gCopy"><small>${ico('lab',16)}${level(l.g)} · ${lessonNum(l)}</small><h3>${txt(a.title)}</h3><p lang="${sublang(1-lang)}">${txt(a.title,1-lang)}</p></div></a></article>`
+  const info=STEM.preview(l.id),g=info.svg||graphFrame(l.id,r);
+  return `<article><a href="${lessonURL(l)}/lab"><div class="gScene">${g}</div><div class="gCopy"><small>${ico('lab',16)}${level(l.g)} · ${lessonNum(l)}</small><h3>${txt(info.title)}</h3><p lang="${sublang(1-lang)}">${txt(info.title,1-lang)}</p>${info.names.length?'<small>'+T('Có thêm mô hình tương tác','Additional interactive models')+'</small>':''}</div></a></article>`
  }).join('')}</div>${group.length>pageLimit?`<div class="actions center">${button('more',T('Xem thêm','Show more'),'secondary')}</div>`:''}`}`
 }
 function labLibrary(){
- return `<div class="pageTop"><h1>${T('Phòng mô phỏng','Simulation lab')}</h1>${searchBox(T('Tìm thí nghiệm, bài học, từ khoá…','Find a model, lesson or term…'))}</div>${gradeBar(true)}<section id="results">${labList()}</section>`
+ return `<div class="pageTop"><h1>${T('Phòng mô phỏng','Simulation lab')}</h1>${searchBox(T('Tìm thí nghiệm, bài học, từ khoá…','Find a model, lesson or term…'))}</div>${button('audit',ico('list')+T('Danh mục 195 thí nghiệm','195 experiments'),'secondary')}${gradeBar(true)}<section id="results">${labList()}</section>`
 }
 function animatedIndex(id){
  const selected={'6-20':0,'6-48':0,'6-52':0,'6-53':0,'7-30':1,'7-33':1,'7-38':1,'8-31':0,'8-34':0,'9-3':0,'9-8':1,'9-39':2,'9-40':0,'9-50':0};
@@ -164,7 +148,7 @@ function playLab(el){
  el.innerHTML=ico('stop',17)+T('Tạm dừng','Pause');el.setAttribute('aria-pressed','true');
  animTimer=setInterval(()=>{
   if(!inp.isConnected||!here||here.id!==id||pane!=='lab'){animStop();return}
-  tick++;inp.value=(lo+tick*step).toFixed(5);drawLab();
+  if(STEM.paused())return;tick++;inp.value=(lo+tick*step).toFixed(5);drawLab();
   if(tick>=n){inp.dataset.paused='0';animStop()}
  },Math.min(800,Math.max(44,4900/n)))
 }

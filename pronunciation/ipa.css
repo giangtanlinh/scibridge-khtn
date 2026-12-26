@@ -1,0 +1,18 @@
+.ipa{display:block;color:#3c5b80;font:500 1.02rem/1.45 "Segoe UI","DejaVu Sans","Arial",sans-serif;letter-spacing:.012em;margin-top:3px;overflow-wrap:anywhere;hyphens:none}
+.ipaWord{display:block;min-width:0;overflow-wrap:anywhere}
+.bigWord .ipa{font-size:clamp(1.2rem,3vw,1.48rem)}
+.ipaBar>div:first-child{gap:16px;flex-wrap:wrap}
+.ipaBar b{display:flex;align-items:center;gap:8px}
+.ipaBar button.link{font-size:.91rem;text-decoration:underline;text-underline-offset:3px}
+.ipaBar button[data-value="0"]{color:#096951}
+.ipaBar .reading{color:#fff!important}
+.ipaBar [data-act=readSpeed]{min-width:65px}
+.ipaExample{display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #dfebfa}
+.ipaExample>b{display:grid;place-items:center;color:#145cc8;background:#e7f3ff;font:600 1.7rem/1.5 "DejaVu Sans",sans-serif;border-radius:10px}
+.ipaExample .ipa{display:inline-block;margin-left:.5rem}
+.ipaExample button{align-self:center}
+.wordList .wrow:has(.sounding){box-shadow:inset 4px 0 #1c70dc}
+.wordList .wrow:has(.viet.sounding){box-shadow:inset 4px 0 #00865c;background:#effaf7}
+.soundButton[aria-busy=true]{animation:voiceWait 1s infinite alternate}
+@keyframes voiceWait{to{box-shadow:0 0 0 5px #137ac640}}
+@media(max-width:640px){.wordList .wrow>div{align-items:center}.voiceBar.ipaBar>div:first-child{justify-content:space-between;gap:6px}.ipaBar>div:last-child{display:grid;grid-template-columns:1fr 1fr;width:100%}.ipa{font-size:.99rem}.recall .bigWord{flex-wrap:wrap}.ipaExample{gap:7px}.ipaExample .ipa{display:block;margin-left:0}.ipaBar>div:last-child button{line-height:1.25;min-height:42px}}

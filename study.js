@@ -11,7 +11,7 @@ function studyView(l){
  else if(pane==='vocab')content=flash?flashView():`<div class="toolbar"><h2>${l.vocab.length} ${T('từ và cụm từ','words and phrases')}</h2>${button('flash',ico('files')+T('Thẻ ghi nhớ','Flashcards'),'secondary')}</div>${voiceBar()}${wordTable(collectWords(),false)}
  <div class="actions end">${button('pane',ico('practice')+T('Bắt đầu luyện tập','Start practice'),'primary','quiz')}</div>`;
  else if(pane==='quiz'){if(!test)test=fullTest(l);content=quizView()}
- else content=labView(l.id);
+ else content=STEM.view(l.id);
  return `<div class="crumb"><a href="${esc(leaveFor||rootRoute())}">${ico('back',18)}${T('Quay lại','Back')}</a><span>${level()} · ${chapLabel(l)}</span></div>
  <div class="lessonHeading"><div><div class="eyebrow">${lessonNum(l)} <b>·</b> ${T('SGK trang ','Textbook p. ')}${l.p}</div>
  <h1>${txt(l.title)}</h1><div class="subTitle"><span lang="${sublang(1-lang)}">${txt(l.title,1-lang)}</span>${readBtn(l.title[1-lang],1-lang)}</div></div>${saveBtn(l)}</div>
@@ -37,7 +37,7 @@ function collectWords(){
 function wordTable(rows,links=true){
  return `<div class="wordList ${links?'withLink':''}"><div class="wrow wh"><span>English</span><span>Tiếng Việt</span>${links?`<span>${T('Bài học','Lesson')}</span>`:''}<span></span></div>
  ${rows.map(({l,p,key})=>`<div class="wrow">
- <div lang="en"><strong>${txt(p,1)}</strong>${soundButton(p[1],1)}</div>
+ <div lang="en"><span class="ipaWord"><strong>${txt(p,1)}</strong>${ipaTag(p[1])}</span>${soundButton(p[1],1)}</div>
  <div lang="vi"><span>${txt(p,0)}</span>${soundButton(p[0],0)}</div>
  ${links?`<a class="link" href="${lessonURL(l)}" title="${txt(l.title)}">${lessonNum(l)}</a>`:''}
  ${iconBtn('known','check',known.has(key)?T('Đã thuộc · Bỏ đánh dấu','Learnt · Unmark'):T('Đánh dấu đã thuộc','Mark as learnt'),'tick '+(known.has(key)?'learnt':''),key,18,`aria-pressed="${known.has(key)}"`)}</div>`).join('')}</div>`
@@ -53,7 +53,7 @@ function flashView(){
  const {l,p}=entry;
  return `<div class="flash panel"><div class="spread">${button('endFlash',ico('back')+T('Danh sách từ','Word list'),'link')}<b>${f.i+1} / ${f.items.length}</b></div>
  <progress max="${f.items.length}" value="${f.i+1}"></progress><div class="recall"><small>${lessonNum(l)} · ${txt(l.title)}</small>
- <div class="bigWord" lang="en">${txt(p,1)}${soundButton(p[1],1)}</div>
+ <div class="bigWord" lang="en"><span class="ipaWord">${txt(p,1)}${ipaTag(p[1])}</span>${soundButton(p[1],1)}</div>
  ${f.flipped?`<div class="bigWord meaning" lang="vi">${txt(p,0)}${soundButton(p[0],0)}</div>`:button('flip',T('Xem nghĩa','Reveal meaning'),'secondary')}</div>
  <div class="actions center">${button('rate',T('Cần ôn thêm','Study again'),'secondary','no')+button('rate',ico('check')+T('Đã thuộc','Learnt'),'primary','yes')}</div></div>`
 }
@@ -117,7 +117,7 @@ function quizView(){
  <div class="spread quizKind"><span>${q.extension&&q.kind==='gap'?T('Điền từ tiếng Anh','English gap-fill'):typeName(q.kind)}</span>${here&&t.choices.length&&!t.retryErrors?button('restart',T('Làm lại từ đầu','Restart'),'link'):''}</div>
  <h2>${q.extension&&q.kind==='gap'?'<span lang="en">'+txt(q.q)+'</span>':dual(q.q)}</h2>${qVisual(q,answered)}
  <div class="options">${q.order.map((n,i)=>button('answer',`<b>${'ABCD'[i]}</b><span>${dual(q.a[n])}</span>${answered&&(choice===n||n===0)?ico(n===0?'check':'close'):''}`,'option '+(answered?(n===0?'correct':choice===n?'wrong':''):''),n,answered?'disabled':'')).join('')}</div>
- <div aria-live="polite">${answered?`<div class="feedback ${choice===0?'correct':'wrong'}"><strong>${choice===0?T('Chính xác!','Correct!'):T('Chưa đúng. Đáp án đúng là ','Not quite. The correct answer is ')+('ABCD'[q.order.indexOf(0)])+'.'}</strong><p>${dual(q.why)}</p>${q.word?'<div class="answerVoices">'+soundButton(q.word[1],1)+soundButton(q.word[0],0)+'</div>':''}${qSource(q)}</div>
+ <div aria-live="polite">${answered?`<div class="feedback ${choice===0?'correct':'wrong'}"><strong>${choice===0?T('Chính xác!','Correct!'):T('Chưa đúng. Đáp án đúng là ','Not quite. The correct answer is ')+('ABCD'[q.order.indexOf(0)])+'.'}</strong><p>${dual(q.why)}</p>${q.word?'<div class="solvedIPA">'+ipaTag(q.word[1])+'</div><div class="answerVoices">'+soundButton(q.word[1],1)+soundButton(q.word[0],0)+'</div>':''}${qSource(q)}</div>
  <div class="actions end">${button('advance',t.i+1<total?T('Câu tiếp theo','Next question'):T('Xem kết quả','See results'),'primary')}</div>`:''}</div></div>`
 }
 function studyAction(a,v,el){
@@ -125,7 +125,8 @@ function studyAction(a,v,el){
  case 'parallel':parallel=!parallel;put('parallel',parallel);render();break;
  case 'pane':pane=v;flash=null;history.replaceState(null,'',lessonURL(here)+(v==='learn'?'':'/'+v));lastHash=location.hash;refreshArea();break;
  case 'slide':case 'term':case 'quick':case 'allIdeas':learnAction(a,v);break;
- case 'readSpeed':readSpeed=readSpeed<.85?.9:.75;put('readRate',readSpeed);render();break;
+ case 'phonemes':ipaGuide();break;
+ case 'readSpeed':readSpeed=readSpeed<.85?1:.75;put('readRate',readSpeed);el.textContent=readSpeed===1?'1×':'0.75×';if(player)player.playbackRate=readSpeed;break;
  case 'readList':playList(+v,el);break;
  case 'labBig':case 'switchLab':case 'labReset':case 'record':case 'emptyLog':actLab(a,v,el);break;
  case 'restart':modal('<h2>'+T('Bắt đầu lại?','Start over?')+'</h2><p>'+T('Lượt làm dở sẽ được thay bằng một lượt mới.','A fresh attempt will replace this unfinished round.')+'</p><div class="actions">'+button('dismiss',T('Làm tiếp','Continue'),'secondary')+button('resetTest',T('Bắt đầu lại','Restart'),'primary')+'</div>');break;

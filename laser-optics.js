@@ -330,7 +330,7 @@ function attach(root,store){
   }
  }
  function stop(){
-  if(frame)cancelAnimationFrame(frame);frame=0;scan=null
+  if(frame)STEM.caf(frame);frame=0;scan=null
  }
  function changeAngle(v,exact=false){
   const q=model(s),f=clamp(v,0,limit);
@@ -358,12 +358,12 @@ function attach(root,store){
   if(done)stop();
   const finalAngle=c!=null&&Math.abs(angle-c)<.055?c:round(angle,1);
   if(done||s.i!==finalAngle)changeAngle(finalAngle,true);
-  if(!done)frame=requestAnimationFrame(sweep)
+  if(!done)frame=STEM.raf(sweep)
  }
  function startScan(){
   if(scan){stop();draw();return}
   if(!s.on){s.on=true;setup()}
-  const {c}=model(s);scan={c,begin:null};draw();frame=requestAnimationFrame(sweep)
+  const {c}=model(s);scan={c,begin:null};draw();frame=STEM.raf(sweep)
  }
  // All pointer positions are converted by the live SVG screen transform.
  // Keep the grip offset while dragging so the beam never jumps at press time.

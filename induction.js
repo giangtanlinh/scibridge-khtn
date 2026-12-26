@@ -135,7 +135,7 @@
    why.innerHTML=dual(note(k))
   }
   function rest(){
-   clearTimeout(idle);cancelAnimationFrame(frame);frame=0;
+   clearTimeout(idle);STEM.caf(frame);frame=0;
    if(peak){s.last=[currentK,s.values[1],peak];peak=0;historyText()}
    paint(1,0)
   }
@@ -201,15 +201,15 @@
     notice(k===0?T('Kéo nam châm ra xa trước.','First pull the magnet away.'):T('Đưa nam châm lại gần trước.','First move the magnet closer.'));
     return
    }
-   let prev=performance.now();
+   let prev=STEM.now();
    const animate=now=>{
     if(!root.isConnected)return destroy();
     const d=Math.min(48,Math.max(0,now-prev));prev=now;
     const tier=s.values[2],distance=d*[0,.072,.155,.33][tier];
     step(s.x+(k===0?distance:-distance),tier);
-    if(Math.abs(s.x-dest)<.05)rest();else frame=requestAnimationFrame(animate)
+    if(Math.abs(s.x-dest)<.05)rest();else frame=STEM.raf(animate)
    };
-   frame=requestAnimationFrame(animate)
+   frame=STEM.raf(animate)
   }
   function action(a,v){
    if(a==='labReset'){

@@ -48,12 +48,13 @@ const synth=window.speechSynthesis;
 let voiceRef=0,speaking=null,utterance=null,player=null,url=null,soundIndex=null;
 function stopVoice(){
  voiceRef++;synth?.cancel();
- for(const b of $$('.reading')){b.classList.remove('reading');b.textContent=b.dataset.old}
- if(player){player.pause();player=null}
+ for(const b of $$('.reading')){b.classList.remove('reading');b.setAttribute('aria-pressed','false');b.textContent=b.dataset.old}
+ if(player){player.onended=player.onplaying=player.onerror=null;player.pause();player=null}
+ if(speaking)speaking.removeAttribute('aria-busy');
  if(url){URL.revokeObjectURL(url);url=null}
  if(speaking)speaking.classList.remove('sounding');speaking=null;utterance=null
 }
-function say(btn,next){
+function fallbackSpeak(btn,next){
  if(speaking===btn){stopVoice();return}
  stopVoice();const ref=voiceRef,side=+btn.dataset.lang,raw=btn.dataset.value,code=side?'en-GB':'vi-VN';
  const end=()=>{if(ref===voiceRef){btn.classList.remove('sounding');speaking=null;utterance=null;if(next)setTimeout(()=>{if(ref===voiceRef)next()},420)}};

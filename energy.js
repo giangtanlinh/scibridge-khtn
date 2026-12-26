@@ -361,7 +361,7 @@ function layout(root,store,spec,probe){
   return formulas+dual(explain(pend,s))+'<div class="en-footnote">'+dual(note)+'</div>'
  }
  function stop(){
-  if(frame)cancelAnimationFrame(frame);
+  if(frame)STEM.caf(frame);
   running=false;last=frame=0
  }
  function advance(time){
@@ -375,7 +375,7 @@ function layout(root,store,spec,probe){
    if(f>=1)stop()
   }
   paint();
-  if(running)frame=requestAnimationFrame(advance)
+  if(running)frame=STEM.raf(advance)
  }
  function play(){
   if(running){stop();paint();return}
@@ -386,7 +386,7 @@ function layout(root,store,spec,probe){
    if(!state().end)return;
    if(f>=1)f=0
   }
-  last=0;running=true;frame=requestAnimationFrame(advance);paint()
+  last=0;running=true;frame=STEM.raf(advance);paint()
  }
  function change(i,n){
   if(!Number.isFinite(n))return;

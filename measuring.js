@@ -246,7 +246,7 @@ function desk(root,store,weigh){
   }
   invalidate();render()
  }
- ui.onclick=e=>{const b=e.target.closest('[data-measure]');if(b&&(!b.hasAttribute('data-grab')||performance.now()>ignore))doAction(b.dataset.measure)};
+ ui.onclick=e=>{const b=e.target.closest('[data-measure]');if(b&&(!b.hasAttribute('data-grab')||STEM.now()>ignore))doAction(b.dataset.measure)};
  ui.oninput=e=>{
   const t=e.target,k=t.dataset.track;
   msg.textContent='';s.done=false;record.disabled=true;
@@ -293,7 +293,7 @@ function desk(root,store,weigh){
  ui.onpointerup=ui.onpointercancel=ui.onlostpointercapture=e=>{
   if(!carry||e.pointerId!==carry.id)return;
   const c=carry;carry=null;
-  if(c.ghost){ignore=performance.now()+130;c.ghost.remove();root.classList.remove('dm-target');if(c.inside&&e.type==='pointerup')doAction('pick'+c.i)}
+  if(c.ghost){ignore=STEM.now()+130;c.ghost.remove();root.classList.remove('dm-target');if(c.inside&&e.type==='pointerup')doAction('pick'+c.i)}
  };
  render();
  return {grid,sample:()=>weigh?[s.kind,s.bowl,+s.tare,+(s.unit==='kg'),...s.items]:[s.obj,s.ruler,s.offset,parse(s.estimate),+(s.unit==='mm')]}
@@ -474,7 +474,7 @@ function timing(root,store){
   ui.innerHTML=html;
   if(s.stage===4&&s.done&&!s.quick)correct()
  }
- function cancel(){cancelAnimationFrame(raf);s.running=false;preview=false;raf=0}
+ function cancel(){STEM.caf(raf);s.running=false;preview=false;raf=0}
  function showStage(){
   const scene=$('.stage',grid),r=scene.getBoundingClientRect();
   if(r.top<0||r.bottom>innerHeight)scene.scrollIntoView({block:'center',behavior:'instant'})
@@ -516,14 +516,14 @@ function timing(root,store){
     if(t>=end)board.classList.add('dm-finish')
    }
   }
-  raf=requestAnimationFrame(tick)
+  raf=STEM.raf(tick)
  }
  function begin(quick){
   cancel();
   if(quick){s.auto=true;s.kind=2}
   s.quick=quick;s.stage=3;s.elapsed=0;s.done=false;s.answer='';s.running=true;render();
   if(!s.auto)$('[data-measure=stop]',board).focus({preventScroll:true});
-  showStage();start=performance.now();raf=requestAnimationFrame(tick)
+  showStage();start=STEM.now();raf=STEM.raf(tick)
  }
  function setup(){
   const {obj,count,metres,speed,estimate,kind}=s;
@@ -535,7 +535,7 @@ function timing(root,store){
   if(a==='preview'){
    if(preview){endPreview();return}
    preview=true;frame(0);$('[data-measure=preview]',board).textContent=previewTitle();
-   start=performance.now();raf=requestAnimationFrame(tick);return
+   start=STEM.now();raf=STEM.raf(tick);return
   }
   if(a==='hint'){
    s.help=!s.help;$('.tm-help',ui).outerHTML=estimateHelp();return
@@ -563,7 +563,7 @@ function timing(root,store){
     s.auto=a==='auto';s.trials=[]
    }
   }else if(a==='go'&&!s.running&&s.stage===3){begin(false);return}
-  else if(a==='stop'&&s.running&&!s.auto){finish((performance.now()-start)/1000);return}
+  else if(a==='stop'&&s.running&&!s.auto){finish((STEM.now()-start)/1000);return}
   else if(a==='abort'||a==='retry'){
    if(s.done&&s.elapsed+.000001>=duration(s))s.trials=[...s.trials,value()].slice(-4);
    if(s.quick){begin(true);return}
